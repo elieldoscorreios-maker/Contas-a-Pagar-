@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contas a Pagar — Gestão Partilhada</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- Cabeçalho -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-2xl font-bold text-white">Contas a Pagar</h1>
+        <p class="text-sm text-slate-400">Rateio mensal entre Eliel, Gisele, Vitória e Ezequiel com sincronização em nuvem</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <select id="monthSelect" class="bg-slate-900 border border-slate-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500"></select>
+        <button id="btnNewMonth" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition">+ Novo Mês</button>
+        <button id="btnSyncConfig" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium px-4 py-2 rounded-lg transition">Sincronização (Nuvem)</button>
+      </div>
+    </header>
+
+    <!-- Barra de Estado da Sincronização -->
+    <div id="syncBanner" class="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
+      <div class="flex items-center gap-2">
+        <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+        <span id="syncStatusText" class="text-slate-300">Modo Local (navegador). Configure o Firebase Firestore para sincronizar em tempo real entre dispositivos.</span>
+      </div>
+      <span id="lastSavedText" class="text-xs text-slate-400"></span>
+    </div>
+
+    <!-- Cartões de Resumo -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs uppercase tracking-wider text-slate-400">Total do Mês</div>
+        <div id="cardTotal" class="text-2xl font-bold text-emerald-400 mt-1">0,00 €</div>
+        <div id="cardPaidSummary" class="text-xs text-slate-400 mt-1">0 de 0 contas pagas</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs uppercase tracking-wider text-slate-400">Eliel</div>
+        <div id="cardEliel" class="text-2xl font-bold text-white mt-1">0,00 €</div>
+        <div class="text-xs text-slate-400 mt-1">Parte mensal</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs uppercase tracking-wider text-slate-400">Gisele</div>
+        <div id="cardGisele" class="text-2xl font-bold text-white mt-1">0,00 €</div>
+        <div class="text-xs text-slate-400 mt-1">Parte mensal</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs uppercase tracking-wider text-slate-400">Vitória</div>
+        <div id="cardVitoria" class="text-2xl font-bold text-white mt-1">0,00 €</div>
+        <div class="text-xs text-slate-400 mt-1">Parte mensal</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs uppercase tracking-wider text-slate-400">Ezequiel</div>
+        <div id="cardEzequiel" class="text-2xl font-bold text-white mt-1">0,00 €</div>
+        <div class="text-xs text-slate-400 mt-1">Parte mensal</div>
+      </div>
+    </section>
+
+    <!-- Formulário de Nova Conta -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <h2 class="text-base font-semibold text-white mb-3">Adicionar / Calcular Conta</h2>
+      <form id="addItemForm" class="grid grid-cols-1 md:grid-cols-6 gap-3">
+        <input id="itemDesc" type="text" placeholder="Descrição (ex.: Água, Energia)" required class="md:col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        <input id="itemValor" type="number" step="0.01" min="0" placeholder="Valor Total (€)" required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        <select id="itemMode" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+          <option value="equal4">Dividir igual (÷ 4)</option>
+          <option value="netflix">Regra Netflix (17,99 €)</option>
+          <option value="custom">Valores manuais</option>
+        </select>
+        <button type="submit" class="md:col-span-2 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-lg px-4 py-2 text-sm transition">Adicionar Conta</button>
+      </form>
+      <div id="customSplitsRow" class="hidden grid-cols-2 sm:grid-cols-4 gap-3 mt-3 pt-3 border-t border-slate-800">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Eliel (€)</label>
+          <input id="splitEliel" type="number" step="0.0001" value="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Gisele (€)</label>
+          <input id="splitGisele" type="number" step="0.0001" value="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Vitória (€)</label>
+          <input id="splitVitoria" type="number" step="0.0001" value="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Ezequiel (€)</label>
+          <input id="splitEzequiel" type="number" step="0.0001" value="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabela de Contas -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">Detalhe das Contas do Mês</h2>
+        <button id="btnExportJson" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg transition">Exportar JSON</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 bg-slate-950/50">
+              <th class="py-3 px-4">Pago</th>
+              <th class="py-3 px-4">Descrição</th>
+              <th class="py-3 px-4 text-right">Valor</th>
+              <th class="py-3 px-4 text-right">Eliel</th>
+              <th class="py-3 px-4 text-right">Gisele</th>
+              <th class="py-3 px-4 text-right">Vitória</th>
+              <th class="py-3 px-4 text-right">Ezequiel</th>
+              <th class="py-3 px-4 text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="billsTableBody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Gráfico de Evolução -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <h2 class="text-base font-semibold text-white mb-3">Evolução Mensal do Total (2026)</h2>
+      <div class="h-64">
+        <canvas id="evolutionChart"></canvas>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Configuração Firebase -->
+  <div id="syncModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Configurar Sincronização em Nuvem (Firebase)</h3>
+        <button id="btnCloseModal" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Cole o objeto de configuração do seu projeto Firebase (Firestore) e um código de família/grupo para sincronizar automaticamente entre telemóveis e computadores.
+      </p>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Código do Grupo / Família</label>
+        <input id="groupCodeInput" type="text" placeholder="ex.: familia-rio-de-mouro" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Firebase Config (JSON)</label>
+        <textarea id="firebaseConfigInput" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}' class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnDisconnectCloud" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm px-4 py-2 rounded-lg">Usar Só Local</button>
+        <button id="btnSaveCloud" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Guardar e Sincronizar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const INITIAL_DATA = [{"id":"2026-11","label":"Novembro 2026","year":2026,"month":11,"items":[{"desc":"Aluguel","valor":1100.0,"eliel":275.0,"gisele":275.0,"vitoria":275.0,"ezequiel":275.0},{"desc":"Energia","valor":151.32,"eliel":37.83,"gisele":37.83,"vitoria":37.83,"ezequiel":37.83},{"desc":"Água","valor":50.45,"eliel":12.6125,"gisele":12.6125,"vitoria":12.6125,"ezequiel":12.6125},{"desc":"Internet","valor":116.22,"eliel":29.055,"gisele":29.055,"vitoria":29.055,"ezequiel":29.055},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725}]},{"id":"2026-10","label":"Outubro 2026","year":2026,"month":10,"items":[{"desc":"Aluguel","valor":1100.0,"eliel":275.0,"gisele":275.0,"vitoria":275.0,"ezequiel":275.0},{"desc":"Energia","valor":110.46,"eliel":27.615,"gisele":27.615,"vitoria":27.615,"ezequiel":27.615},{"desc":"Água","valor":23.59,"eliel":5.8975,"gisele":5.8975,"vitoria":5.8975,"ezequiel":5.8975},{"desc":"Internet","valor":112.47,"eliel":28.1175,"gisele":28.1175,"vitoria":28.1175,"ezequiel":28.1175},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]},{"id":"2026-09","label":"Setembro 2026","year":2026,"month":9,"items":[{"desc":"Aluguel","valor":1100.0,"eliel":275.0,"gisele":275.0,"vitoria":275.0,"ezequiel":275.0},{"desc":"Energia","valor":125.25,"eliel":31.3125,"gisele":31.3125,"vitoria":31.3125,"ezequiel":31.3125},{"desc":"Água","valor":80.26,"eliel":20.065,"gisele":20.065,"vitoria":20.065,"ezequiel":20.065},{"desc":"Internet","valor":114.93,"eliel":28.7325,"gisele":28.7325,"vitoria":28.7325,"ezequiel":28.7325},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]},{"id":"2026-08","label":"Agosto 2026","year":2026,"month":8,"items":[{"desc":"Aluguel","valor":1100.0,"eliel":275.0,"gisele":275.0,"vitoria":275.0,"ezequiel":275.0},{"desc":"Energia","valor":135.82,"eliel":33.955,"gisele":33.955,"vitoria":33.955,"ezequiel":33.955},{"desc":"Água","valor":84.43,"eliel":21.1075,"gisele":21.1075,"vitoria":21.1075,"ezequiel":21.1075},{"desc":"Internet","valor":114.93,"eliel":28.7325,"gisele":28.7325,"vitoria":28.7325,"ezequiel":28.7325},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]},{"id":"2026-07","label":"Julho 2026","year":2026,"month":7,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0},{"desc":"Energia","valor":135.19,"eliel":33.7975,"gisele":33.7975,"vitoria":33.7975,"ezequiel":33.7975},{"desc":"Água","valor":76.1,"eliel":19.025,"gisele":19.025,"vitoria":19.025,"ezequiel":19.025},{"desc":"Internet","valor":113.7,"eliel":28.425,"gisele":28.425,"vitoria":28.425,"ezequiel":28.425},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]},{"id":"2026-06","label":"Junho 2026","year":2026,"month":6,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0},{"desc":"Energia","valor":148.68,"eliel":37.17,"gisele":37.17,"vitoria":37.17,"ezequiel":37.17},{"desc":"Água","valor":71.93,"eliel":17.9825,"gisele":17.9825,"vitoria":17.9825,"ezequiel":17.9825},{"desc":"Internet","valor":113.7,"eliel":28.425,"gisele":28.425,"vitoria":28.425,"ezequiel":28.425},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]},{"id":"2026-05","label":"Maio 2026","year":2026,"month":5,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0},{"desc":"Energia","valor":149.5,"eliel":37.375,"gisele":37.375,"vitoria":37.375,"ezequiel":37.375},{"desc":"Água","valor":76.1,"eliel":19.025,"gisele":19.025,"vitoria":19.025,"ezequiel":19.025},{"desc":"Internet","valor":113.7,"eliel":28.425,"gisele":28.425,"vitoria":28.425,"ezequiel":28.425},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]},{"id":"2026-04","label":"Abril 2026","year":2026,"month":4,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0},{"desc":"Energia","valor":159.64,"eliel":39.91,"gisele":39.91,"vitoria":39.91,"ezequiel":39.91},{"desc":"Água","valor":82.99,"eliel":20.7475,"gisele":20.7475,"vitoria":20.7475,"ezequiel":20.7475},{"desc":"Internet","valor":112.47,"eliel":28.1175,"gisele":28.1175,"vitoria":28.1175,"ezequiel":28.1175},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]},{"id":"2026-03","label":"Março 2026","year":2026,"month":3,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0},{"desc":"Energia","valor":150.28,"eliel":37.57,"gisele":37.57,"vitoria":37.57,"ezequiel":37.57},{"desc":"Água","valor":72.28,"eliel":18.07,"gisele":18.07,"vitoria":18.07,"ezequiel":18.07},{"desc":"Internet","valor":113.97,"eliel":28.4925,"gisele":28.4925,"vitoria":28.4925,"ezequiel":28.4925},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0},{"desc":"Agua Atrasada","valor":97.44,"eliel":24.36,"gisele":24.36,"vitoria":24.36,"ezequiel":24.36}]},{"id":"2026-01","label":"Janeiro 2026","year":2026,"month":1,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0},{"desc":"Energia","valor":169.14,"eliel":42.285,"gisele":42.285,"vitoria":42.285,"ezequiel":42.285},{"desc":"Água","valor":78.81,"eliel":19.7025,"gisele":19.7025,"vitoria":19.7025,"ezequiel":19.7025},{"desc":"Internet","valor":111.7,"eliel":27.925,"gisele":27.925,"vitoria":27.925,"ezequiel":27.925},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]}];
+    const STORAGE_KEY = "contas_a_pagar_state_v1";
+    const SYNC_CFG_KEY = "contas_a_pagar_firebase_cfg_v1";
+
+    let state = loadLocalState();
+    let currentMonthId = state.months[0]?.id || "2026-11";
+    let chartInstance = null;
+    let unsubscribeSnapshot = null;
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(ra
