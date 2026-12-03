@@ -405,8 +405,8 @@
     const modal = document.getElementById("syncModal");
     document.getElementById("btnSyncConfig").addEventListener("click", () => {
       const saved = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "{}");
-      document.getElementById("groupCodeInput").value = saved.groupCode || "";
-      document.getElementById("firebaseConfigInput").value = saved.rawConfig || "";
+      document.getElementById("groupCodeInput").value = saved.groupCode || DEFAULT_GROUP_CODE;
+      document.getElementById("firebaseConfigInput").value = saved.rawConfig || DEFAULT_RAW_CONFIG;
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     });
@@ -470,9 +470,15 @@
       modal.classList.remove("flex");
     });
 
+    const DEFAULT_GROUP_CODE = "contas-a-pagar-familia";
+    const DEFAULT_RAW_CONFIG = "{\n  \"apiKey\": \"AIzaSyAOAyEiUYqFT6QgUgpSsWW1h0FuQcPrH2c\",\n  \"authDomain\": \"contas-a-pagar-familia.firebaseapp.com\",\n  \"projectId\": \"contas-a-pagar-familia\",\n  \"storageBucket\": \"contas-a-pagar-familia.firebasestorage.app\",\n  \"messagingSenderId\": \"487848670716\",\n  \"appId\": \"1:487848670716:web:76bd5ed1c0c49572edae79\",\n  \"measurementId\": \"G-NX73KYN1D8\"\n}";
+
     const savedSync = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "{}");
-    if (savedSync.groupCode && savedSync.rawConfig) {
-      connectFirebase(savedSync.groupCode, savedSync.rawConfig);
+    const activeGroupCode = savedSync.groupCode || DEFAULT_GROUP_CODE;
+    const activeRawConfig = savedSync.rawConfig || DEFAULT_RAW_CONFIG;
+
+    if (activeGroupCode && activeRawConfig) {
+      connectFirebase(activeGroupCode, activeRawConfig);
     }
 
     renderAll();
