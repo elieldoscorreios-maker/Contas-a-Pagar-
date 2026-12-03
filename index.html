@@ -123,7 +123,7 @@
 
     <!-- Gráfico de Evolução -->
     <section class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-      <h2 class="text-base font-semibold text-white mb-3">Evolução Mensal do Total (2026)</h2>
+      <h2 class="text-base font-semibold text-white mb-3">Evolução Mensal do Total (2023–2026)</h2>
       <div class="h-64">
         <canvas id="evolutionChart"></canvas>
       </div>
@@ -159,8 +159,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const INITIAL_DATA = [{"id":"2026-11","label":"Novembro 2026","year":2026,"month":11,"items":[{"desc":"Aluguel","valor":1100.0,"eliel":275.0,"gisele":275.0,"vitoria":275.0,"ezequiel":275.0},{"desc":"Energia","valor":151.32,"eliel":37.83,"gisele":37.83,"vitoria":37.83,"ezequiel":37.83},{"desc":"Água","valor":50.45,"eliel":12.6125,"gisele":12.6125,"vitoria":12.6125,"ezequiel":12.6125},{"desc":"Internet","valor":116.22,"eliel":29.055,"gisele":29.055,"vitoria":29.055,"ezequiel":29.055},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725}]},{"id":"2026-10","label":"Outubro 2026","year":2026,"month":10,"items":[{"desc":"Aluguel","valor":1100.0,"eliel":275.0,"gisele":275.0,"vitoria":275.0,"ezequiel":275.0},{"desc":"Energia","valor":110.46,"eliel":27.615,"gisele":27.615,"vitoria":27.615,"ezequiel":27.615},{"desc":"Água","valor":23.59,"eliel":5.8975,"gisele":5.8975,"vitoria":5.8975,"ezequiel":5.8975},{"desc":"Internet","valor":112.47,"eliel":28.1175,"gisele":28.1175,"vitoria":28.1175,"ezequiel":28.1175},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]},{"id":"2026-09","label":"Setembro 2026","year":2026,"month":9,"items":[{"desc":"Aluguel","valor":1100.0,"eliel":275.0,"gisele":275.0,"vitoria":275.0,"ezequiel":275.0},{"desc":"Energia","valor":125.25,"eliel":31.3125,"gisele":31.3125,"vitoria":31.3125,"ezequiel":31.3125},{"desc":"Água","valor":80.26,"eliel":20.065,"gisele":20.065,"vitoria":20.065,"ezequiel":20.065},{"desc":"Internet","valor":114.93,"eliel":28.7325,"gisele":28.7325,"vitoria":28.7325,"ezequiel":28.7325},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]},{"id":"2026-08","label":"Agosto 2026","year":2026,"month":8,"items":[{"desc":"Aluguel","valor":1100.0,"eliel":275.0,"gisele":275.0,"vitoria":275.0,"ezequiel":275.0},{"desc":"Energia","valor":135.82,"eliel":33.955,"gisele":33.955,"vitoria":33.955,"ezequiel":33.955},{"desc":"Água","valor":84.43,"eliel":21.1075,"gisele":21.1075,"vitoria":21.1075,"ezequiel":21.1075},{"desc":"Internet","valor":114.93,"eliel":28.7325,"gisele":28.7325,"vitoria":28.7325,"ezequiel":28.7325},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]},{"id":"2026-07","label":"Julho 2026","year":2026,"month":7,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0},{"desc":"Energia","valor":135.19,"eliel":33.7975,"gisele":33.7975,"vitoria":33.7975,"ezequiel":33.7975},{"desc":"Água","valor":76.1,"eliel":19.025,"gisele":19.025,"vitoria":19.025,"ezequiel":19.025},{"desc":"Internet","valor":113.7,"eliel":28.425,"gisele":28.425,"vitoria":28.425,"ezequiel":28.425},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]},{"id":"2026-06","label":"Junho 2026","year":2026,"month":6,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0},{"desc":"Energia","valor":148.68,"eliel":37.17,"gisele":37.17,"vitoria":37.17,"ezequiel":37.17},{"desc":"Água","valor":71.93,"eliel":17.9825,"gisele":17.9825,"vitoria":17.9825,"ezequiel":17.9825},{"desc":"Internet","valor":113.7,"eliel":28.425,"gisele":28.425,"vitoria":28.425,"ezequiel":28.425},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]},{"id":"2026-05","label":"Maio 2026","year":2026,"month":5,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0},{"desc":"Energia","valor":149.5,"eliel":37.375,"gisele":37.375,"vitoria":37.375,"ezequiel":37.375},{"desc":"Água","valor":76.1,"eliel":19.025,"gisele":19.025,"vitoria":19.025,"ezequiel":19.025},{"desc":"Internet","valor":113.7,"eliel":28.425,"gisele":28.425,"vitoria":28.425,"ezequiel":28.425},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]},{"id":"2026-04","label":"Abril 2026","year":2026,"month":4,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0},{"desc":"Energia","valor":159.64,"eliel":39.91,"gisele":39.91,"vitoria":39.91,"ezequiel":39.91},{"desc":"Água","valor":82.99,"eliel":20.7475,"gisele":20.7475,"vitoria":20.7475,"ezequiel":20.7475},{"desc":"Internet","valor":112.47,"eliel":28.1175,"gisele":28.1175,"vitoria":28.1175,"ezequiel":28.1175},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]},{"id":"2026-03","label":"Março 2026","year":2026,"month":3,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0},{"desc":"Energia","valor":150.28,"eliel":37.57,"gisele":37.57,"vitoria":37.57,"ezequiel":37.57},{"desc":"Água","valor":72.28,"eliel":18.07,"gisele":18.07,"vitoria":18.07,"ezequiel":18.07},{"desc":"Internet","valor":113.97,"eliel":28.4925,"gisele":28.4925,"vitoria":28.4925,"ezequiel":28.4925},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0},{"desc":"Agua Atrasada","valor":97.44,"eliel":24.36,"gisele":24.36,"vitoria":24.36,"ezequiel":24.36}]},{"id":"2026-01","label":"Janeiro 2026","year":2026,"month":1,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0},{"desc":"Energia","valor":169.14,"eliel":42.285,"gisele":42.285,"vitoria":42.285,"ezequiel":42.285},{"desc":"Água","valor":78.81,"eliel":19.7025,"gisele":19.7025,"vitoria":19.7025,"ezequiel":19.7025},{"desc":"Internet","valor":111.7,"eliel":27.925,"gisele":27.925,"vitoria":27.925,"ezequiel":27.925},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.0,"vitoria":4.0,"ezequiel":4.0},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0}]}];
-    const STORAGE_KEY = "contas_a_pagar_state_v1";
+    const INITIAL_DATA = [{"id": "2026-11", "label": "Novembro 2026", "year": 2026, "month": 11, "items": [{"desc": "Aluguel", "valor": 1100.0, "eliel": 275.0, "gisele": 275.0, "vitoria": 275.0, "ezequiel": 275.0}, {"desc": "Energia", "valor": 151.32, "eliel": 37.83, "gisele": 37.83, "vitoria": 37.83, "ezequiel": 37.83}, {"desc": "Água", "valor": 50.45, "eliel": 12.6125, "gisele": 12.6125, "vitoria": 12.6125, "ezequiel": 12.6125}, {"desc": "Internet", "valor": 116.22, "eliel": 29.055, "gisele": 29.055, "vitoria": 29.055, "ezequiel": 29.055}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}]}, {"id": "2026-10", "label": "Outubro 2026", "year": 2026, "month": 10, "items": [{"desc": "Aluguel", "valor": 1100.0, "eliel": 275.0, "gisele": 275.0, "vitoria": 275.0, "ezequiel": 275.0}, {"desc": "Energia", "valor": 110.46, "eliel": 27.615, "gisele": 27.615, "vitoria": 27.615, "ezequiel": 27.615}, {"desc": "Água", "valor": 23.59, "eliel": 5.8975, "gisele": 5.8975, "vitoria": 5.8975, "ezequiel": 5.8975}, {"desc": "Internet", "valor": 112.47, "eliel": 28.1175, "gisele": 28.1175, "vitoria": 28.1175, "ezequiel": 28.1175}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2026-09", "label": "Setembro 2026", "year": 2026, "month": 9, "items": [{"desc": "Aluguel", "valor": 1100.0, "eliel": 275.0, "gisele": 275.0, "vitoria": 275.0, "ezequiel": 275.0}, {"desc": "Energia", "valor": 125.25, "eliel": 31.3125, "gisele": 31.3125, "vitoria": 31.3125, "ezequiel": 31.3125}, {"desc": "Água", "valor": 80.26, "eliel": 20.065, "gisele": 20.065, "vitoria": 20.065, "ezequiel": 20.065}, {"desc": "Internet", "valor": 114.93, "eliel": 28.7325, "gisele": 28.7325, "vitoria": 28.7325, "ezequiel": 28.7325}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2026-08", "label": "Agosto 2026", "year": 2026, "month": 8, "items": [{"desc": "Aluguel", "valor": 1100.0, "eliel": 275.0, "gisele": 275.0, "vitoria": 275.0, "ezequiel": 275.0}, {"desc": "Energia", "valor": 135.82, "eliel": 33.955, "gisele": 33.955, "vitoria": 33.955, "ezequiel": 33.955}, {"desc": "Água", "valor": 84.43, "eliel": 21.1075, "gisele": 21.1075, "vitoria": 21.1075, "ezequiel": 21.1075}, {"desc": "Internet", "valor": 114.93, "eliel": 28.7325, "gisele": 28.7325, "vitoria": 28.7325, "ezequiel": 28.7325}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2026-07", "label": "Julho 2026", "year": 2026, "month": 7, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 135.19, "eliel": 33.7975, "gisele": 33.7975, "vitoria": 33.7975, "ezequiel": 33.7975}, {"desc": "Água", "valor": 76.1, "eliel": 19.025, "gisele": 19.025, "vitoria": 19.025, "ezequiel": 19.025}, {"desc": "Internet", "valor": 113.7, "eliel": 28.425, "gisele": 28.425, "vitoria": 28.425, "ezequiel": 28.425}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2026-06", "label": "Junho 2026", "year": 2026, "month": 6, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 148.68, "eliel": 37.17, "gisele": 37.17, "vitoria": 37.17, "ezequiel": 37.17}, {"desc": "Água", "valor": 71.93, "eliel": 17.9825, "gisele": 17.9825, "vitoria": 17.9825, "ezequiel": 17.9825}, {"desc": "Internet", "valor": 113.7, "eliel": 28.425, "gisele": 28.425, "vitoria": 28.425, "ezequiel": 28.425}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2026-05", "label": "Maio 2026", "year": 2026, "month": 5, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 149.5, "eliel": 37.375, "gisele": 37.375, "vitoria": 37.375, "ezequiel": 37.375}, {"desc": "Água", "valor": 76.1, "eliel": 19.025, "gisele": 19.025, "vitoria": 19.025, "ezequiel": 19.025}, {"desc": "Internet", "valor": 113.7, "eliel": 28.425, "gisele": 28.425, "vitoria": 28.425, "ezequiel": 28.425}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2026-04", "label": "Abril 2026", "year": 2026, "month": 4, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 159.64, "eliel": 39.91, "gisele": 39.91, "vitoria": 39.91, "ezequiel": 39.91}, {"desc": "Água", "valor": 82.99, "eliel": 20.7475, "gisele": 20.7475, "vitoria": 20.7475, "ezequiel": 20.7475}, {"desc": "Internet", "valor": 112.47, "eliel": 28.1175, "gisele": 28.1175, "vitoria": 28.1175, "ezequiel": 28.1175}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2026-03", "label": "Março 2026", "year": 2026, "month": 3, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 150.28, "eliel": 37.57, "gisele": 37.57, "vitoria": 37.57, "ezequiel": 37.57}, {"desc": "Água", "valor": 72.28, "eliel": 18.07, "gisele": 18.07, "vitoria": 18.07, "ezequiel": 18.07}, {"desc": "Internet", "valor": 113.97, "eliel": 28.4925, "gisele": 28.4925, "vitoria": 28.4925, "ezequiel": 28.4925}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}, {"desc": "Agua Atrasada", "valor": 97.44, "eliel": 24.36, "gisele": 24.36, "vitoria": 24.36, "ezequiel": 24.36}]}, {"id": "2026-01", "label": "Janeiro 2026", "year": 2026, "month": 1, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 169.14, "eliel": 42.285, "gisele": 42.285, "vitoria": 42.285, "ezequiel": 42.285}, {"desc": "Água", "valor": 78.81, "eliel": 19.7025, "gisele": 19.7025, "vitoria": 19.7025, "ezequiel": 19.7025}, {"desc": "Internet", "valor": 111.7, "eliel": 27.925, "gisele": 27.925, "vitoria": 27.925, "ezequiel": 27.925}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2025-12", "label": "Dezembro 2025", "year": 2025, "month": 12, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 151.92, "eliel": 37.98, "gisele": 37.98, "vitoria": 37.98, "ezequiel": 37.98}, {"desc": "Água", "valor": 107.84, "eliel": 26.96, "gisele": 26.96, "vitoria": 26.96, "ezequiel": 26.96}, {"desc": "Internet", "valor": 111.7, "eliel": 27.925, "gisele": 27.925, "vitoria": 27.925, "ezequiel": 27.925}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2025-11", "label": "Novembro 2025", "year": 2025, "month": 11, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 136.08, "eliel": 34.02, "gisele": 34.02, "vitoria": 34.02, "ezequiel": 34.02}, {"desc": "Água", "valor": 37.4, "eliel": 9.35, "gisele": 9.35, "vitoria": 9.35, "ezequiel": 9.35}, {"desc": "Internet", "valor": 112.31, "eliel": 28.0775, "gisele": 28.0775, "vitoria": 28.0775, "ezequiel": 28.0775}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2025-10", "label": "Outubro 2025", "year": 2025, "month": 10, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 176.44, "eliel": 44.11, "gisele": 44.11, "vitoria": 44.11, "ezequiel": 44.11}, {"desc": "Água", "valor": 71.59, "eliel": 17.8975, "gisele": 17.8975, "vitoria": 17.8975, "ezequiel": 17.8975}, {"desc": "Internet", "valor": 110.47, "eliel": 27.6175, "gisele": 27.6175, "vitoria": 27.6175, "ezequiel": 27.6175}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2025-09", "label": "Setembro 2025", "year": 2025, "month": 9, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 143.85, "eliel": 35.9625, "gisele": 35.9625, "vitoria": 35.9625, "ezequiel": 35.9625}, {"desc": "Água", "valor": 71.59, "eliel": 17.8975, "gisele": 17.8975, "vitoria": 17.8975, "ezequiel": 17.8975}, {"desc": "Internet", "valor": 111.7, "eliel": 27.925, "gisele": 27.925, "vitoria": 27.925, "ezequiel": 27.925}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2025-08", "label": "Agosto 2025", "year": 2025, "month": 8, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 139.42, "eliel": 34.855, "gisele": 34.855, "vitoria": 34.855, "ezequiel": 34.855}, {"desc": "Água", "valor": 75.67, "eliel": 18.9175, "gisele": 18.9175, "vitoria": 18.9175, "ezequiel": 18.9175}, {"desc": "Internet", "valor": 113.54, "eliel": 28.385, "gisele": 28.385, "vitoria": 28.385, "ezequiel": 28.385}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}]}, {"id": "2025-07", "label": "Julho 2025", "year": 2025, "month": 7, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 125.04, "eliel": 31.26, "gisele": 31.26, "vitoria": 31.26, "ezequiel": 31.26}, {"desc": "Água", "valor": 62.75, "eliel": 15.6875, "gisele": 15.6875, "vitoria": 15.6875, "ezequiel": 15.6875}, {"desc": "Internet", "valor": 116.0, "eliel": 29.0, "gisele": 29.0, "vitoria": 29.0, "ezequiel": 29.0}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}]}, {"id": "2025-06", "label": "Junho 2025", "year": 2025, "month": 6, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 142.31, "eliel": 35.5775, "gisele": 35.5775, "vitoria": 35.5775, "ezequiel": 35.5775}, {"desc": "Água", "valor": 70.18, "eliel": 17.545, "gisele": 17.545, "vitoria": 17.545, "ezequiel": 17.545}, {"desc": "Internet", "valor": 118.89, "eliel": 29.7225, "gisele": 29.7225, "vitoria": 29.7225, "ezequiel": 29.7225}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}]}, {"id": "2025-05", "label": "Maio 2025", "year": 2025, "month": 5, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 143.05, "eliel": 35.7625, "gisele": 35.7625, "vitoria": 35.7625, "ezequiel": 35.7625}, {"desc": "Água", "valor": 55.75, "eliel": 13.9375, "gisele": 13.9375, "vitoria": 13.9375, "ezequiel": 13.9375}, {"desc": "Internet", "valor": 113.54, "eliel": 28.385, "gisele": 28.385, "vitoria": 28.385, "ezequiel": 28.385}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}]}, {"id": "2025-04", "label": "Abril 2025", "year": 2025, "month": 4, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 0.0}, {"desc": "Água", "valor": 55.91, "eliel": 13.9775, "gisele": 13.9775, "vitoria": 13.9775, "ezequiel": 13.9775}, {"desc": "Internet", "valor": 113.54, "eliel": 28.385, "gisele": 28.385, "vitoria": 28.385, "ezequiel": 28.385}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "EDP Seguro", "valor": 137.74, "eliel": 34.435, "gisele": 34.435, "vitoria": 34.435, "ezequiel": 34.435}]}, {"id": "2025-03", "label": "Março 2025", "year": 2025, "month": 3, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 140.54, "eliel": 35.135, "gisele": 35.135, "vitoria": 35.135, "ezequiel": 35.135}, {"desc": "Água", "valor": 66.17, "eliel": 16.5425, "gisele": 16.5425, "vitoria": 16.5425, "ezequiel": 16.5425}, {"desc": "Internet", "valor": 114.77, "eliel": 28.6925, "gisele": 28.6925, "vitoria": 28.6925, "ezequiel": 28.6925}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}]}, {"id": "2025-02", "label": "Fevereiro 2025", "year": 2025, "month": 2, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 154.1, "eliel": 38.525, "gisele": 38.525, "vitoria": 38.525, "ezequiel": 38.525}, {"desc": "Água", "valor": 72.89, "eliel": 18.2225, "gisele": 18.2225, "vitoria": 18.2225, "ezequiel": 18.2225}, {"desc": "Internet", "valor": 117.85, "eliel": 29.4625, "gisele": 29.4625, "vitoria": 29.4625, "ezequiel": 29.4625}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}]}, {"id": "2025-01", "label": "Janeiro 2025", "year": 2025, "month": 1, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 145.06, "eliel": 36.265, "gisele": 36.265, "vitoria": 36.265, "ezequiel": 36.265}, {"desc": "Água", "valor": 61.26, "eliel": 15.315, "gisele": 15.315, "vitoria": 15.315, "ezequiel": 15.315}, {"desc": "Internet", "valor": 112.93, "eliel": 28.2325, "gisele": 28.2325, "vitoria": 28.2325, "ezequiel": 28.2325}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}]}, {"id": "2024-12", "label": "Dezembro 2024", "year": 2024, "month": 12, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 124.91, "eliel": 31.2275, "gisele": 31.2275, "vitoria": 31.2275, "ezequiel": 31.2275}, {"desc": "Água", "valor": 55.81, "eliel": 13.9525, "gisele": 13.9525, "vitoria": 13.9525, "ezequiel": 13.9525}, {"desc": "Internet", "valor": 111.27, "eliel": 27.8175, "gisele": 27.8175, "vitoria": 27.8175, "ezequiel": 27.8175}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 0.0, "ezequiel": 0.0}]}, {"id": "2024-11", "label": "Novembro 2024", "year": 2024, "month": 11, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 122.74, "eliel": 30.685, "gisele": 30.685, "vitoria": 30.685, "ezequiel": 30.685}, {"desc": "Água", "valor": 58.94, "eliel": 14.735, "gisele": 14.735, "vitoria": 14.735, "ezequiel": 14.735}, {"desc": "Internet", "valor": 113.73, "eliel": 28.4325, "gisele": 28.4325, "vitoria": 28.4325, "ezequiel": 28.4325}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-10", "label": "Outubro 2024", "year": 2024, "month": 10, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 148.98, "eliel": 37.245, "gisele": 37.245, "vitoria": 37.245, "ezequiel": 37.245}, {"desc": "Água", "valor": 121.4, "eliel": 30.35, "gisele": 30.35, "vitoria": 30.35, "ezequiel": 30.35}, {"desc": "Internet", "valor": 118.04, "eliel": 29.51, "gisele": 29.51, "vitoria": 29.51, "ezequiel": 29.51}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-09", "label": "Setembro 2024", "year": 2024, "month": 9, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 87.19, "eliel": 21.7975, "gisele": 21.7975, "vitoria": 21.7975, "ezequiel": 21.7975}, {"desc": "Água", "valor": 22.17, "eliel": 5.5425, "gisele": 5.5425, "vitoria": 5.5425, "ezequiel": 5.5425}, {"desc": "Internet", "valor": 78.5, "eliel": 19.625, "gisele": 19.625, "vitoria": 19.625, "ezequiel": 19.625}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-08", "label": "Agosto 2024", "year": 2024, "month": 8, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 118.37, "eliel": 29.5925, "gisele": 29.5925, "vitoria": 29.5925, "ezequiel": 29.5925}, {"desc": "Água", "valor": 22.17, "eliel": 5.5425, "gisele": 5.5425, "vitoria": 5.5425, "ezequiel": 5.5425}, {"desc": "Internet", "valor": 72.97, "eliel": 18.2425, "gisele": 18.2425, "vitoria": 18.2425, "ezequiel": 18.2425}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-07", "label": "Julho 2024", "year": 2024, "month": 7, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 26.86, "eliel": 6.715, "gisele": 6.715, "vitoria": 6.715, "ezequiel": 6.715}, {"desc": "Água", "valor": 29.14, "eliel": 7.285, "gisele": 7.285, "vitoria": 7.285, "ezequiel": 7.285}, {"desc": "Internet", "valor": 77.48, "eliel": 19.37, "gisele": 19.37, "vitoria": 19.37, "ezequiel": 19.37}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-06", "label": "Junho 2024", "year": 2024, "month": 6, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 27.05, "eliel": 6.7625, "gisele": 6.7625, "vitoria": 6.7625, "ezequiel": 6.7625}, {"desc": "Água", "valor": 44.16, "eliel": 11.04, "gisele": 11.04, "vitoria": 11.04, "ezequiel": 11.04}, {"desc": "Internet", "valor": 64.18, "eliel": 16.045, "gisele": 16.045, "vitoria": 16.045, "ezequiel": 16.045}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-05", "label": "Maio 2024", "year": 2024, "month": 5, "items": [{"desc": "Aluguel", "valor": 640.0, "eliel": 190.0, "gisele": 190.0, "vitoria": 130.0, "ezequiel": 130.0}, {"desc": "Energia", "valor": 26.76, "eliel": 6.69, "gisele": 6.69, "vitoria": 6.69, "ezequiel": 6.69}, {"desc": "Água", "valor": 41.46, "eliel": 10.365, "gisele": 10.365, "vitoria": 10.365, "ezequiel": 10.365}, {"desc": "Internet", "valor": 67.87, "eliel": 16.9675, "gisele": 16.9675, "vitoria": 16.9675, "ezequiel": 16.9675}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-04", "label": "Abril 2024", "year": 2024, "month": 4, "items": [{"desc": "Aluguel", "valor": 640.0, "eliel": 190.0, "gisele": 190.0, "vitoria": 130.0, "ezequiel": 130.0}, {"desc": "Energia", "valor": 27.79, "eliel": 6.9475, "gisele": 6.9475, "vitoria": 6.9475, "ezequiel": 6.9475}, {"desc": "Água", "valor": 44.38, "eliel": 11.095, "gisele": 11.095, "vitoria": 11.095, "ezequiel": 11.095}, {"desc": "Internet", "valor": 63.56, "eliel": 15.89, "gisele": 15.89, "vitoria": 15.89, "ezequiel": 15.89}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-03", "label": "Março 2024", "year": 2024, "month": 3, "items": [{"desc": "Aluguel", "valor": 640.0, "eliel": 190.0, "gisele": 190.0, "vitoria": 130.0, "ezequiel": 130.0}, {"desc": "Energia", "valor": 26.93, "eliel": 6.7325, "gisele": 6.7325, "vitoria": 6.7325, "ezequiel": 6.7325}, {"desc": "Água", "valor": 38.54, "eliel": 9.635, "gisele": 9.635, "vitoria": 9.635, "ezequiel": 9.635}, {"desc": "Internet", "valor": 66.64, "eliel": 16.66, "gisele": 16.66, "vitoria": 16.66, "ezequiel": 16.66}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}]}, {"id": "2024-02", "label": "Fevereiro 2024", "year": 2024, "month": 2, "items": [{"desc": "Aluguel", "valor": 640.0, "eliel": 190.0, "gisele": 190.0, "vitoria": 130.0, "ezequiel": 130.0}, {"desc": "Energia", "valor": 26.09, "eliel": 6.5225, "gisele": 6.5225, "vitoria": 6.5225, "ezequiel": 6.5225}, {"desc": "Água", "valor": 50.0, "eliel": 12.5, "gisele": 12.5, "vitoria": 12.5, "ezequiel": 12.5}, {"desc": "Internet", "valor": 62.95, "eliel": 15.7375, "gisele": 15.7375, "vitoria": 15.7375, "ezequiel": 15.7375}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}]}, {"id": "2024-01", "label": "Janeiro 2024", "year": 2024, "month": 1, "items": [{"desc": "Aluguel", "valor": 640.0, "eliel": 190.0, "gisele": 190.0, "vitoria": 130.0, "ezequiel": 130.0}, {"desc": "Energia", "valor": 1.62, "eliel": 0.405, "gisele": 0.405, "vitoria": 0.405, "ezequiel": 0.405}, {"desc": "Água", "valor": 49.86, "eliel": 12.465, "gisele": 12.465, "vitoria": 12.465, "ezequiel": 12.465}, {"desc": "Internet", "valor": 66.79, "eliel": 16.6975, "gisele": 16.6975, "vitoria": 16.6975, "ezequiel": 16.6975}, {"desc": "Alimentação", "valor": 600.0, "eliel": 150.0, "gisele": 150.0, "vitoria": 150.0, "ezequiel": 150.0}, {"desc": "Advogado 5/5", "valor": 125.75, "eliel": 62.875, "gisele": 62.875, "vitoria": 0.0, "ezequiel": 0.0}]}, {"id": "2023-12", "label": "Dezembro 2023", "year": 2023, "month": 12, "items": [{"desc": "Aluguel", "valor": 640.0, "eliel": 190.0, "gisele": 190.0, "vitoria": 130.0, "ezequiel": 130.0}, {"desc": "Energia", "valor": 27.5, "eliel": 6.875, "gisele": 6.875, "vitoria": 6.875, "ezequiel": 6.875}, {"desc": "Água", "valor": 29.86, "eliel": 7.465, "gisele": 7.465, "vitoria": 7.465, "ezequiel": 7.465}, {"desc": "Internet", "valor": 67.87, "eliel": 16.9675, "gisele": 16.9675, "vitoria": 16.9675, "ezequiel": 16.9675}, {"desc": "Alimentação", "valor": 600.0, "eliel": 150.0, "gisele": 150.0, "vitoria": 150.0, "ezequiel": 150.0}, {"desc": "Advogado 4/5", "valor": 125.75, "eliel": 62.875, "gisele": 62.875, "vitoria": 0.0, "ezequiel": 0.0}]}, {"id": "2023-11", "label": "Novembro 2023", "year": 2023, "month": 11, "items": [{"desc": "Aluguel", "valor": 600.0, "eliel": 180.0, "gisele": 180.0, "vitoria": 120.0, "ezequiel": 120.0}, {"desc": "Energia", "valor": 25.92, "eliel": 6.48, "gisele": 6.48, "vitoria": 6.48, "ezequiel": 6.48}, {"desc": "Água", "valor": 56.38, "eliel": 14.095, "gisele": 14.095, "vitoria": 14.095, "ezequiel": 14.095}, {"desc": "Internet", "valor": 56.18, "eliel": 14.045, "gisele": 14.045, "vitoria": 14.045, "ezequiel": 14.045}, {"desc": "Alimentação", "valor": 600.0, "eliel": 150.0, "gisele": 150.0, "vitoria": 150.0, "ezequiel": 150.0}, {"desc": "Advogado 3/5", "valor": 125.75, "eliel": 62.875, "gisele": 62.875, "vitoria": 0.0, "ezequiel": 0.0}]}, {"id": "2023-10", "label": "Outubro 2023", "year": 2023, "month": 10, "items": [{"desc": "Aluguel", "valor": 600.0, "eliel": 180.0, "gisele": 180.0, "vitoria": 120.0, "ezequiel": 120.0}, {"desc": "Energia", "valor": 26.5, "eliel": 6.25, "gisele": 6.25, "vitoria": 6.625, "ezequiel": 6.625}, {"desc": "Água", "valor": 70.5, "eliel": 17.625, "gisele": 17.625, "vitoria": 17.625, "ezequiel": 17.625}, {"desc": "Internet", "valor": 52.92, "eliel": 13.23, "gisele": 13.23, "vitoria": 13.23, "ezequiel": 13.23}, {"desc": "Alimentação", "valor": 600.0, "eliel": 150.0, "gisele": 150.0, "vitoria": 150.0, "ezequiel": 150.0}, {"desc": "Advogado 2/5", "valor": 125.75, "eliel": 62.875, "gisele": 62.875, "vitoria": 0.0, "ezequiel": 0.0}]}, {"id": "2023-09", "label": "Setembro 2023", "year": 2023, "month": 9, "items": [{"desc": "Aluguel", "valor": 600.0, "eliel": 180.0, "gisele": 180.0, "vitoria": 120.0, "ezequiel": 120.0}, {"desc": "Energia", "valor": 25.0, "eliel": 6.25, "gisele": 6.25, "vitoria": 6.25, "ezequiel": 6.25}, {"desc": "Água", "valor": 42.27, "eliel": 10.5675, "gisele": 10.5675, "vitoria": 10.5675, "ezequiel": 10.5675}, {"desc": "Internet", "valor": 52.89, "eliel": 13.2225, "gisele": 13.2225, "vitoria": 13.2225, "ezequiel": 13.2225}, {"desc": "Alimentação", "valor": 600.0, "eliel": 150.0, "gisele": 150.0, "vitoria": 150.0, "ezequiel": 150.0}, {"desc": "Advogado", "valor": 125.75, "eliel": 62.875, "gisele": 62.875, "vitoria": 0.0, "ezequiel": 0.0}, {"desc": "Cartão Oney Auchan", "valor": 0.0, "eliel": 85.39, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 0.0}]}];
+    const STORAGE_KEY = "contas_a_pagar_state_v3";
     const SYNC_CFG_KEY = "contas_a_pagar_firebase_cfg_v1";
 
     let state = loadLocalState();
@@ -172,4 +172,310 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(ra
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.months) && parsed.months.length > 0) return parsed;
+        }
+      } catch (e) { console.error(e); }
+      return {
+        updatedAt: new Date().toISOString(),
+        months: INITIAL_DATA.map(m => ({
+          ...m,
+          items: m.items.map((it, idx) => ({ ...it, id: `${m.id}-${idx}`, paid: false }))
+        }))
+      };
+    }
+
+    function formatEur(val) {
+      return Number(val || 0).toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+    }
+
+    function formatSplit(val) {
+      return Number(val || 0).toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + " €";
+    }
+
+    async function saveState(syncRemote = true) {
+      state.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      document.getElementById("lastSavedText").textContent = "Guardado: " + new Date(state.updatedAt).toLocaleTimeString("pt-PT");
+      if (syncRemote && window._firestoreDocRef) {
+        try {
+          await setDoc(window._firestoreDocRef, state);
+        } catch (err) {
+          console.error("Erro ao sincronizar com Firestore:", err);
+        }
+      }
+    }
+
+    function getCurrentMonth() {
+      return state.months.find(m => m.id === currentMonthId) || state.months[0];
+    }
+
+    function renderMonthSelect() {
+      const sel = document.getElementById("monthSelect");
+      sel.innerHTML = "";
+      state.months.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = m.label;
+        if (m.id === currentMonthId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderAll() {
+      renderMonthSelect();
+      const month = getCurrentMonth();
+      const tbody = document.getElementById("billsTableBody");
+      tbody.innerHTML = "";
+
+      let total = 0, sumEliel = 0, sumGisele = 0, sumVitoria = 0, sumEzequiel = 0, paidCount = 0;
+
+      month.items.forEach((item, idx) => {
+        const v = Number(item.valor || 0);
+        const e = Number(item.eliel || 0);
+        const g = Number(item.gisele || 0);
+        const vi = Number(item.vitoria || 0);
+        const ez = Number(item.ezequiel || 0);
+
+        total += v;
+        sumEliel += e;
+        sumGisele += g;
+        sumVitoria += vi;
+        sumEzequiel += ez;
+        if (item.paid) paidCount++;
+
+        const tr = document.createElement("tr");
+        tr.className = item.paid ? "bg-emerald-950/20 text-slate-400" : "hover:bg-slate-800/40";
+        tr.innerHTML = `
+          <td class="py-3 px-4">
+            <input type="checkbox" ${item.paid ? "checked" : ""} data-idx="${idx}" class="paid-checkbox w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+          </td>
+          <td class="py-3 px-4 font-medium ${item.paid ? "line-through text-slate-500" : "text-white"}">${item.desc}</td>
+          <td class="py-3 px-4 text-right font-semibold text-emerald-400">${formatEur(v)}</td>
+          <td class="py-3 px-4 text-right">${formatSplit(e)}</td>
+          <td class="py-3 px-4 text-right">${formatSplit(g)}</td>
+          <td class="py-3 px-4 text-right">${formatSplit(vi)}</td>
+          <td class="py-3 px-4 text-right">${formatSplit(ez)}</td>
+          <td class="py-3 px-4 text-center">
+            <button data-idx="${idx}" class="delete-btn text-xs text-rose-400 hover:text-rose-300 px-2 py-1">Remover</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("cardTotal").textContent = formatEur(total);
+      document.getElementById("cardPaidSummary").textContent = `${paidCount} de ${month.items.length} contas pagas`;
+      document.getElementById("cardEliel").textContent = formatEur(sumEliel);
+      document.getElementById("cardGisele").textContent = formatEur(sumGisele);
+      document.getElementById("cardVitoria").textContent = formatEur(sumVitoria);
+      document.getElementById("cardEzequiel").textContent = formatEur(sumEzequiel);
+
+      document.querySelectorAll(".paid-checkbox").forEach(cb => {
+        cb.addEventListener("change", async (e) => {
+          const i = Number(e.target.dataset.idx);
+          month.items[i].paid = e.target.checked;
+          renderAll();
+          await saveState(true);
+        });
+      });
+
+      document.querySelectorAll(".delete-btn").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          const i = Number(e.target.dataset.idx);
+          month.items.splice(i, 1);
+          renderAll();
+          await saveState(true);
+        });
+      });
+
+      renderChart();
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById("evolutionChart").getContext("2d");
+      const ordered = [...state.months].reverse();
+      const labels = ordered.map(m => m.label);
+      const totals = ordered.map(m => m.items.reduce((acc, it) => acc + Number(it.valor || 0), 0));
+
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Total Mensal (€)",
+            data: totals,
+            borderColor: "#34d399",
+            backgroundColor: "rgba(52, 211, 153, 0.15)",
+            fill: true,
+            tension: 0.3,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#cbd5e1" } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
+          }
+        }
+      });
+    }
+
+    document.getElementById("monthSelect").addEventListener("change", (e) => {
+      currentMonthId = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById("itemMode").addEventListener("change", (e) => {
+      const row = document.getElementById("customSplitsRow");
+      if (e.target.value === "custom") row.classList.remove("hidden"), row.classList.add("grid");
+      else row.classList.add("hidden"), row.classList.remove("grid");
+    });
+
+    document.getElementById("addItemForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const desc = document.getElementById("itemDesc").value.trim();
+      const valor = parseFloat(document.getElementById("itemValor").value || "0");
+      const mode = document.getElementById("itemMode").value;
+      if (!desc) return;
+
+      let eliel = 0, gisele = 0, vitoria = 0, ezequiel = 0;
+      if (mode === "equal4") {
+        const part = valor / 4;
+        eliel = gisele = vitoria = ezequiel = part;
+      } else if (mode === "netflix") {
+        gisele = vitoria = ezequiel = 4;
+        eliel = Math.max(0, valor - 12);
+      } else {
+        eliel = parseFloat(document.getElementById("splitEliel").value || "0");
+        gisele = parseFloat(document.getElementById("splitGisele").value || "0");
+        vitoria = parseFloat(document.getElementById("splitVitoria").value || "0");
+        ezequiel = parseFloat(document.getElementById("splitEzequiel").value || "0");
+      }
+
+      const month = getCurrentMonth();
+      month.items.push({
+        id: `${month.id}-${Date.now()}`,
+        desc,
+        valor,
+        eliel,
+        gisele,
+        vitoria,
+        ezequiel,
+        paid: false
+      });
+
+      e.target.reset();
+      renderAll();
+      await saveState(true);
+    });
+
+    document.getElementById("btnNewMonth").addEventListener("click", async () => {
+      const input = prompt("Digite o mês e ano (ex.: Dezembro 2026):");
+      if (!input) return;
+      const base = getCurrentMonth();
+      const newId = `${input.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}`;
+      const clonedItems = base.items.map((it, idx) => ({ ...it, id: `${newId}-${idx}`, paid: false }));
+      state.months.unshift({
+        id: newId,
+        label: input.trim(),
+        year: new Date().getFullYear(),
+        month: new Date().getMonth() + 1,
+        items: clonedItems
+      });
+      currentMonthId = newId;
+      renderAll();
+      await saveState(true);
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "contas-a-pagar-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Sincronização Firebase Firestore
+    const modal = document.getElementById("syncModal");
+    document.getElementById("btnSyncConfig").addEventListener("click", () => {
+      const saved = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "{}");
+      document.getElementById("groupCodeInput").value = saved.groupCode || "";
+      document.getElementById("firebaseConfigInput").value = saved.rawConfig || "";
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    });
+    document.getElementById("btnCloseModal").addEventListener("click", () => {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
+
+    function connectFirebase(groupCode, rawConfig) {
+      if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+      window._firestoreDocRef = null;
+      if (!groupCode || !rawConfig) return;
+
+      try {
+        const cfg = JSON.parse(rawConfig);
+        const app = initializeApp(cfg, "contasApp_" + groupCode);
+        const db = getFirestore(app);
+        const docRef = doc(db, "contas_a_pagar_grupos", groupCode);
+        window._firestoreDocRef = docRef;
+
+        document.getElementById("syncDot").className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+        document.getElementById("syncStatusText").textContent = `Sincronizado em tempo real com o grupo "${groupCode}".`;
+
+        unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
+          if (snap.exists()) {
+            const remoteData = snap.data();
+            if (remoteData && Array.isArray(remoteData.months)) {
+              state = remoteData;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              renderAll();
+              if (state.updatedAt) {
+                document.getElementById("lastSavedText").textContent = "Atualizado: " + new Date(state.updatedAt).toLocaleTimeString("pt-PT");
+              }
+            }
+          } else {
+            setDoc(docRef, state);
+          }
+        });
+      } catch (err) {
+        document.getElementById("syncDot").className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+        document.getElementById("syncStatusText").textContent = "Erro na configuração Firebase: " + err.message;
+      }
+    }
+
+    document.getElementById("btnSaveCloud").addEventListener("click", () => {
+      const groupCode = document.getElementById("groupCodeInput").value.trim();
+      const rawConfig = document.getElementById("firebaseConfigInput").value.trim();
+      localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({ groupCode, rawConfig }));
+      connectFirebase(groupCode, rawConfig);
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
+
+    document.getElementById("btnDisconnectCloud").addEventListener("click", () => {
+      localStorage.removeItem(SYNC_CFG_KEY);
+      if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+      window._firestoreDocRef = null;
+      document.getElementById("syncDot").className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+      document.getElementById("syncStatusText").textContent = "Modo Local (navegador). Sincronização em nuvem desativada.";
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
+
+    const savedSync = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "{}");
+    if (savedSync.groupCode && savedSync.rawConfig) {
+      connectFirebase(savedSync.groupCode, savedSync.rawConfig);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
