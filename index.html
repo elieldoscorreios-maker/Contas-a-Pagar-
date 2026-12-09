@@ -4,185 +4,491 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Contas a Pagar — Gestão Partilhada</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #020617;
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px; }
+    .stack { display: flex; flex-direction: column; gap: 24px; }
+    header {
+      display: flex; flex-direction: column; gap: 16px;
+      border-bottom: 1px solid #1e293b; padding-bottom: 16px;
+    }
+    @media (min-width: 768px) {
+      header { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    h1 { font-size: 24px; font-weight: 700; color: #fff; margin: 0; }
+    .subtitle { font-size: 14px; color: #94a3b8; margin: 4px 0 0; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    select, input, textarea {
+      background: #020617; border: 1px solid #334155; color: #fff;
+      border-radius: 8px; padding: 8px 12px; font-size: 14px;
+    }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: #10b981; }
+    button { cursor: pointer; font-size: 14px; border-radius: 8px; padding: 8px 16px; border: 1px solid transparent; }
+    .btn-primary { background: #059669; color: #fff; font-weight: 500; }
+    .btn-primary:hover { background: #10b981; }
+    .btn-dark { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+    .btn-dark:hover { background: #334155; }
+    .btn-danger-text { background: #1e293b; color: #fda4af; border-color: #334155; }
+    .btn-danger-text:hover { background: #3f1d25; }
+    .banner {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 12px;
+      padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 14px;
+    }
+    @media (min-width: 640px) { .banner { flex-direction: row; align-items: center; justify-content: space-between; } }
+    .banner-row { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 9999px; background: #fbbf24; flex: none; }
+    .dot.ok { background: #34d399; }
+    .dot.err { background: #fb7185; }
+    .muted { color: #94a3b8; }
+    .small { font-size: 12px; color: #94a3b8; }
+    .cards { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .cards { grid-template-columns: repeat(5, 1fr); } }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; }
+    .card-label { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; }
+    .card-value { font-size: 24px; font-weight: 700; color: #fff; margin-top: 4px; }
+    .card-value.green { color: #34d399; }
+    .card-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .panel { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; }
+    .panel h2 { font-size: 16px; font-weight: 600; color: #fff; margin: 0 0 12px; }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 768px) { .form-grid { grid-template-columns: repeat(6, 1fr); } }
+    .span-2 { grid-column: span 2; }
+    @media (max-width: 767px) { .span-2 { grid-column: span 1; } }
+    .field label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+    .field input, .field select { width: 100%; }
+    .splits-row { display: none; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #1e293b; }
+    @media (min-width: 640px) { .splits-row { grid-template-columns: repeat(4, 1fr); } }
+    .splits-row.open { display: grid; }
+    .form-error { color: #fda4af; font-size: 13px; margin-top: 8px; display: none; }
+    .form-error.show { display: block; }
+    .editing-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(16, 185, 129, .12); border: 1px solid rgba(16, 185, 129, .4);
+      color: #a7f3d0; border-radius: 8px; padding: 8px 12px; font-size: 14px; margin-bottom: 12px;
+    }
+    .editing-banner.show { display: flex; }
+    .table-head { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 12px; border-bottom: 1px solid #1e293b; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; text-align: left; border-collapse: collapse; font-size: 14px; }
+    thead tr { border-bottom: 1px solid #1e293b; color: #94a3b8; background: rgba(2, 6, 23, .5); }
+    th, td { padding: 12px 16px; }
+    tbody tr { border-bottom: 1px solid #1e293b; }
+    tbody tr:hover { background: rgba(30, 41, 59, .4); }
+    tbody tr.paid { background: rgba(6, 78, 59, .2); color: #94a3b8; }
+    tbody tr.overdue { background: rgba(244, 63, 94, .10); }
+    tbody tr.overdue:hover { background: rgba(244, 63, 94, .16); }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .money { font-weight: 600; color: #34d399; }
+    .desc-paid { text-decoration: line-through; color: #64748b; }
+    .badge-overdue {
+      display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 600;
+      color: #fda4af; background: rgba(244, 63, 94, .18);
+      border: 1px solid rgba(244, 63, 94, .4); border-radius: 9999px; padding: 1px 8px;
+    }
+    .link-btn { background: none; border: none; color: #f87171; font-size: 12px; padding: 4px 8px; }
+    .link-btn:hover { color: #fca5a5; }
+    .link-btn.edit { color: #38bdf8; }
+    .link-btn.edit:hover { color: #7dd3fc; }
+    .chart-box { height: 256px; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, .7);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-card { background: #0f172a; border: 1px solid #334155; border-radius: 16px; max-width: 512px; width: 100%; padding: 24px; }
+    .modal-card h3 { font-size: 18px; font-weight: 700; color: #fff; margin: 0; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .modal-close { background: none; border: none; color: #94a3b8; font-size: 22px; padding: 0 4px; }
+    .modal-close:hover { color: #fff; }
+    .modal-body { font-size: 13px; color: #94a3b8; line-height: 1.5; margin-bottom: 16px; }
+    .modal-body p { margin: 0 0 8px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; }
+    .modal-field { margin-bottom: 12px; }
+    .modal-field label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+    .modal-field select, .modal-field input { width: 100%; }
+    .modal-error { color: #fda4af; font-size: 13px; margin-top: 8px; display: none; }
+    .modal-error.show { display: block; }
+    .empty-row td { text-align: center; color: #64748b; padding: 24px 16px; }
+    .tab-bar {
+      display: none; gap: 4px; position: sticky; top: 0; z-index: 20;
+      background: #020617; padding: 4px 0 8px; border-bottom: 1px solid #1e293b;
+    }
+    @media (min-width: 768px) { .tab-bar { display: flex; } }
+    .tab-btn {
+      flex: 1; background: #0f172a; color: #94a3b8; border: 1px solid #1e293b;
+      font-weight: 600; padding: 10px 12px;
+    }
+    .tab-btn:hover { color: #e2e8f0; border-color: #334155; }
+    .tab-btn.active { background: #059669; border-color: #059669; color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: flex; flex-direction: column; gap: 24px; }
+    .bottom-nav {
+      display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: #0f172a; border-top: 1px solid #1e293b;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 8px;
+    }
+    @media (min-width: 768px) { .bottom-nav { display: none; } }
+    @media (max-width: 767px) { .wrap { padding-bottom: 88px; } }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
-  <div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+<body>
+  <div class="wrap stack">
     <!-- Cabeçalho -->
-    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-4">
+    <header>
       <div>
-        <h1 class="text-2xl font-bold text-white">Contas a Pagar</h1>
-        <p class="text-sm text-slate-400">Rateio mensal entre Eliel, Gisele, Vitória e Ezequiel com sincronização em nuvem</p>
+        <h1>Contas a Pagar</h1>
+        <p class="subtitle">Rateio mensal entre Eliel, Gisele, Vitória e Ezequiel com sincronização em nuvem</p>
       </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <select id="monthSelect" class="bg-slate-900 border border-slate-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500"></select>
-        <button id="btnNewMonth" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition">+ Novo Mês</button>
-        <button id="btnSyncConfig" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium px-4 py-2 rounded-lg transition">Sincronização (Nuvem)</button>
+      <div class="header-actions">
+        <select id="monthSelect" aria-label="Mês"></select>
+        <button id="btnNewMonth" class="btn-primary">+ Novo Mês</button>
+        <button id="btnDeleteMonth" class="btn-danger-text">Apagar Mês</button>
+        <button id="btnSyncConfig" class="btn-dark">Sincronização (Nuvem)</button>
       </div>
     </header>
 
     <!-- Barra de Estado da Sincronização -->
-    <div id="syncBanner" class="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
-      <div class="flex items-center gap-2">
-        <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-        <span id="syncStatusText" class="text-slate-300">Modo Local (navegador). Configure o Firebase Firestore para sincronizar em tempo real entre dispositivos.</span>
+    <div class="banner">
+      <div class="banner-row">
+        <span id="syncDot" class="dot"></span>
+        <span id="syncStatusText" class="muted">Modo Local (navegador). Configure o Firebase Firestore para sincronizar em tempo real entre dispositivos.</span>
       </div>
-      <span id="lastSavedText" class="text-xs text-slate-400"></span>
+      <span id="lastSavedText" class="small"></span>
     </div>
 
+    <!-- Navegação por separadores -->
+    <nav class="tab-bar" aria-label="Secções">
+      <button type="button" class="tab-btn active" data-tab="resumo">Resumo</button>
+      <button type="button" class="tab-btn" data-tab="contas">Contas</button>
+      <button type="button" class="tab-btn" data-tab="evolucao">Evolução</button>
+    </nav>
+
+    <!-- Separador: Resumo -->
+    <div class="tab-panel active" id="tab-resumo">
     <!-- Cartões de Resumo -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <div class="text-xs uppercase tracking-wider text-slate-400">Total do Mês</div>
-        <div id="cardTotal" class="text-2xl font-bold text-emerald-400 mt-1">0,00 €</div>
-        <div id="cardPaidSummary" class="text-xs text-slate-400 mt-1">0 de 0 contas pagas</div>
+    <section class="cards">
+      <div class="card">
+        <div class="card-label">Total do Mês</div>
+        <div id="cardTotal" class="card-value green">0,00 €</div>
+        <div id="cardPaidSummary" class="card-sub">0 de 0 contas pagas</div>
       </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <div class="text-xs uppercase tracking-wider text-slate-400">Eliel</div>
-        <div id="cardEliel" class="text-2xl font-bold text-white mt-1">0,00 €</div>
-        <div class="text-xs text-slate-400 mt-1">Parte mensal</div>
+      <div class="card">
+        <div class="card-label">Eliel</div>
+        <div id="cardEliel" class="card-value">0,00 €</div>
+        <div class="card-sub">Parte mensal</div>
       </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <div class="text-xs uppercase tracking-wider text-slate-400">Gisele</div>
-        <div id="cardGisele" class="text-2xl font-bold text-white mt-1">0,00 €</div>
-        <div class="text-xs text-slate-400 mt-1">Parte mensal</div>
+      <div class="card">
+        <div class="card-label">Gisele</div>
+        <div id="cardGisele" class="card-value">0,00 €</div>
+        <div class="card-sub">Parte mensal</div>
+        <div id="cardGiseleAdv" class="card-sub"></div>
+        <div id="cardGiseleDue" class="card-sub"></div>
       </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <div class="text-xs uppercase tracking-wider text-slate-400">Vitória</div>
-        <div id="cardVitoria" class="text-2xl font-bold text-white mt-1">0,00 €</div>
-        <div class="text-xs text-slate-400 mt-1">Parte mensal</div>
+      <div class="card">
+        <div class="card-label">Vitória</div>
+        <div id="cardVitoria" class="card-value">0,00 €</div>
+        <div class="card-sub">Parte mensal</div>
+        <div id="cardVitoriaAdv" class="card-sub"></div>
+        <div id="cardVitoriaDue" class="card-sub"></div>
       </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <div class="text-xs uppercase tracking-wider text-slate-400">Ezequiel</div>
-        <div id="cardEzequiel" class="text-2xl font-bold text-white mt-1">0,00 €</div>
-        <div class="text-xs text-slate-400 mt-1">Parte mensal</div>
+      <div class="card">
+        <div class="card-label">Ezequiel</div>
+        <div id="cardEzequiel" class="card-value">0,00 €</div>
+        <div class="card-sub">Parte mensal</div>
+        <div id="cardEzequielAdv" class="card-sub"></div>
+        <div id="cardEzequielDue" class="card-sub"></div>
       </div>
     </section>
 
-    <!-- Formulário de Nova Conta -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-      <h2 class="text-base font-semibold text-white mb-3">Adicionar / Calcular Conta</h2>
-      <form id="addItemForm" class="grid grid-cols-1 md:grid-cols-6 gap-3">
-        <input id="itemDesc" type="text" placeholder="Descrição (ex.: Água, Energia)" required class="md:col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
-        <input id="itemValor" type="number" step="0.01" min="0" placeholder="Valor Total (€)" required class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
-        <select id="itemMode" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-          <option value="equal4">Dividir igual (÷ 4)</option>
-          <option value="netflix">Regra Netflix (17,99 €)</option>
-          <option value="custom">Valores manuais</option>
-        </select>
-        <button type="submit" class="md:col-span-2 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-lg px-4 py-2 text-sm transition">Adicionar Conta</button>
-      </form>
-      <div id="customSplitsRow" class="hidden grid-cols-2 sm:grid-cols-4 gap-3 mt-3 pt-3 border-t border-slate-800">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Eliel (€)</label>
-          <input id="splitEliel" type="number" step="0.0001" value="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white" />
+    <!-- Adiantamentos -->
+    <section class="panel">
+      <h2>Adiantamentos</h2>
+      <p class="muted" style="font-size:13px; margin:0 0 12px;">Valores que a Gisele, a Vitória e o Ezequiel já adiantaram neste mês. Cada adiantamento é descontado da parte dessa pessoa.</p>
+      <div class="form-grid">
+        <div class="field span-2">
+          <label for="advGisele">Gisele (€)</label>
+          <input id="advGisele" type="number" step="0.01" min="0" value="0" />
         </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Gisele (€)</label>
-          <input id="splitGisele" type="number" step="0.0001" value="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white" />
+        <div class="field span-2">
+          <label for="advVitoria">Vitória (€)</label>
+          <input id="advVitoria" type="number" step="0.01" min="0" value="0" />
         </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Vitória (€)</label>
-          <input id="splitVitoria" type="number" step="0.0001" value="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Ezequiel (€)</label>
-          <input id="splitEzequiel" type="number" step="0.0001" value="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white" />
+        <div class="field span-2">
+          <label for="advEzequiel">Ezequiel (€)</label>
+          <input id="advEzequiel" type="number" step="0.01" min="0" value="0" />
         </div>
       </div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px;">
+        <button id="btnSaveAdvances" type="button" class="btn-primary">Guardar Adiantamentos</button>
+        <span id="advancesSummary" class="muted" style="font-size:13px;"></span>
+      </div>
+    </section>
+    </div>
+
+    <!-- Separador: Contas -->
+    <div class="tab-panel" id="tab-contas">
+    <!-- Formulário de Nova Conta / Editar Conta -->
+    <section class="panel">
+      <h2 id="formTitle">Adicionar / Calcular Conta</h2>
+      <div id="editingBanner" class="editing-banner">
+        <span id="editingText"></span>
+        <button id="btnCancelEdit" type="button" class="btn-dark">Cancelar edição</button>
+      </div>
+      <form id="addItemForm" class="form-grid">
+        <div class="field span-2">
+          <label for="itemDesc">Descrição</label>
+          <input id="itemDesc" type="text" placeholder="Descrição (ex.: Água, Energia)" required />
+        </div>
+        <div class="field">
+          <label for="itemValor">Valor Total (€)</label>
+          <input id="itemValor" type="number" step="0.01" min="0" placeholder="Valor Total (€)" required />
+        </div>
+        <div class="field">
+          <label for="itemMode">Divisão</label>
+          <select id="itemMode">
+            <option value="equal4">Dividir igual (÷ 4)</option>
+            <option value="netflix">Netflix — partes iguais (÷ 4)</option>
+            <option value="custom">Valores manuais</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="itemDue">Vencimento (dia)</label>
+          <input id="itemDue" type="number" min="1" max="31" step="1" placeholder="1–31 (opcional)" />
+        </div>
+        <button id="btnSubmitItem" type="submit" class="btn-primary">Adicionar Conta</button>
+      </form>
+      <div id="customSplitsRow" class="splits-row">
+        <div class="field">
+          <label for="splitEliel">Eliel (€)</label>
+          <input id="splitEliel" type="number" step="0.0001" value="0" />
+        </div>
+        <div class="field">
+          <label for="splitGisele">Gisele (€)</label>
+          <input id="splitGisele" type="number" step="0.0001" value="0" />
+        </div>
+        <div class="field">
+          <label for="splitVitoria">Vitória (€)</label>
+          <input id="splitVitoria" type="number" step="0.0001" value="0" />
+        </div>
+        <div class="field">
+          <label for="splitEzequiel">Ezequiel (€)</label>
+          <input id="splitEzequiel" type="number" step="0.0001" value="0" />
+        </div>
+      </div>
+      <div id="formError" class="form-error"></div>
     </section>
 
     <!-- Tabela de Contas -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-        <h2 class="text-base font-semibold text-white">Detalhe das Contas do Mês</h2>
-        <button id="btnExportJson" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg transition">Exportar JSON</button>
+    <section class="panel" style="padding:16px 0 0; overflow:hidden;">
+      <div class="table-head">
+        <h2 style="margin:0;">Detalhe das Contas do Mês</h2>
+        <button id="btnExportJson" class="btn-dark" style="font-size:12px; padding:6px 12px;">Exportar JSON</button>
       </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
+      <div class="table-wrap">
+        <table>
           <thead>
-            <tr class="border-b border-slate-800 text-slate-400 bg-slate-950/50">
-              <th class="py-3 px-4">Pago</th>
-              <th class="py-3 px-4">Descrição</th>
-              <th class="py-3 px-4 text-right">Valor</th>
-              <th class="py-3 px-4 text-right">Eliel</th>
-              <th class="py-3 px-4 text-right">Gisele</th>
-              <th class="py-3 px-4 text-right">Vitória</th>
-              <th class="py-3 px-4 text-right">Ezequiel</th>
-              <th class="py-3 px-4 text-center">Ações</th>
+            <tr>
+              <th>Pago</th>
+              <th>Descrição</th>
+              <th class="text-right">Valor</th>
+              <th class="text-right">Eliel</th>
+              <th class="text-right">Gisele</th>
+              <th class="text-right">Vitória</th>
+              <th class="text-right">Ezequiel</th>
+              <th class="text-center">Vencimento</th>
+              <th class="text-center">Ações</th>
             </tr>
           </thead>
-          <tbody id="billsTableBody" class="divide-y divide-slate-800"></tbody>
+          <tbody id="billsTableBody"></tbody>
         </table>
       </div>
     </section>
+    </div>
 
+    <!-- Separador: Evolução -->
+    <div class="tab-panel" id="tab-evolucao">
     <!-- Gráfico de Evolução -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-      <h2 class="text-base font-semibold text-white mb-3">Evolução Mensal do Total (2023–2026)</h2>
-      <div class="h-64">
+    <section class="panel">
+      <h2>Evolução Mensal do Total (2023–2026)</h2>
+      <div class="chart-box">
         <canvas id="evolutionChart"></canvas>
       </div>
     </section>
+    </div>
   </div>
 
+  <!-- Barra de navegação inferior (telemóvel) -->
+  <nav class="bottom-nav" aria-label="Secções">
+    <button type="button" class="tab-btn active" data-tab="resumo">Resumo</button>
+    <button type="button" class="tab-btn" data-tab="contas">Contas</button>
+    <button type="button" class="tab-btn" data-tab="evolucao">Evolução</button>
+  </nav>
+
   <!-- Modal Configuração Firebase -->
-  <div id="syncModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-white">Configurar Sincronização em Nuvem (Firebase)</h3>
-        <button id="btnCloseModal" class="text-slate-400 hover:text-white text-xl">&times;</button>
+  <div id="syncModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Configurar Sincronização em Nuvem (Firebase)</h3>
+        <button id="btnCloseModal" class="modal-close" aria-label="Fechar">&times;</button>
       </div>
-      <p class="text-xs text-slate-400 leading-relaxed">
-        Cole o objeto de configuração do seu projeto Firebase (Firestore) e um código de família/grupo para sincronizar automaticamente entre telemóveis e computadores.
-      </p>
-      <div>
-        <label class="block text-xs text-slate-300 mb-1">Código do Grupo / Família</label>
-        <input id="groupCodeInput" type="text" placeholder="ex.: familia-rio-de-mouro" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      <div class="modal-body">
+        <p>Cole o objeto de configuração do seu projeto Firebase (Firestore) e um código de família/grupo para sincronizar automaticamente entre telemóveis e computadores.</p>
       </div>
-      <div>
-        <label class="block text-xs text-slate-300 mb-1">Firebase Config (JSON)</label>
-        <textarea id="firebaseConfigInput" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}' class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white"></textarea>
+      <div class="modal-field">
+        <label for="groupCodeInput">Código do Grupo / Família</label>
+        <input id="groupCodeInput" type="text" placeholder="ex.: familia-rio-de-mouro" />
       </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="btnDisconnectCloud" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm px-4 py-2 rounded-lg">Usar Só Local</button>
-        <button id="btnSaveCloud" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg">Guardar e Sincronizar</button>
+      <div class="modal-field">
+        <label for="firebaseConfigInput">Firebase Config (JSON)</label>
+        <textarea id="firebaseConfigInput" rows="6" style="width:100%; font-family:monospace; font-size:12px;" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="btnDisconnectCloud" class="btn-dark">Usar Só Local</button>
+        <button id="btnSaveCloud" class="btn-primary">Guardar e Sincronizar</button>
       </div>
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  <!-- Modal Novo Mês -->
+  <div id="newMonthModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Criar Novo Mês</h3>
+        <button id="btnCloseNewMonthModal" class="modal-close" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>As contas do mês atual são copiadas para o novo mês, todas por pagar. Os dias de vencimento são mantidos e os adiantamentos começam a zero.</p>
+      </div>
+      <div class="modal-field">
+        <label for="newMonthSelect">Mês</label>
+        <select id="newMonthSelect"></select>
+      </div>
+      <div class="modal-field">
+        <label for="newYearInput">Ano</label>
+        <input id="newYearInput" type="number" min="2020" max="2100" step="1" />
+      </div>
+      <div id="newMonthError" class="modal-error"></div>
+      <div class="modal-actions">
+        <button id="btnCancelNewMonth" class="btn-dark">Cancelar</button>
+        <button id="btnCreateMonth" class="btn-primary">Criar Mês</button>
+      </div>
+    </div>
+  </div>
 
-    const INITIAL_DATA = [{"id": "2026-11", "label": "Novembro 2026", "year": 2026, "month": 11, "items": [{"desc": "Aluguel", "valor": 1100.0, "eliel": 275.0, "gisele": 275.0, "vitoria": 275.0, "ezequiel": 275.0}, {"desc": "Energia", "valor": 151.32, "eliel": 37.83, "gisele": 37.83, "vitoria": 37.83, "ezequiel": 37.83}, {"desc": "Água", "valor": 50.45, "eliel": 12.6125, "gisele": 12.6125, "vitoria": 12.6125, "ezequiel": 12.6125}, {"desc": "Internet", "valor": 116.22, "eliel": 29.055, "gisele": 29.055, "vitoria": 29.055, "ezequiel": 29.055}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}]}, {"id": "2026-10", "label": "Outubro 2026", "year": 2026, "month": 10, "items": [{"desc": "Aluguel", "valor": 1100.0, "eliel": 275.0, "gisele": 275.0, "vitoria": 275.0, "ezequiel": 275.0}, {"desc": "Energia", "valor": 110.46, "eliel": 27.615, "gisele": 27.615, "vitoria": 27.615, "ezequiel": 27.615}, {"desc": "Água", "valor": 23.59, "eliel": 5.8975, "gisele": 5.8975, "vitoria": 5.8975, "ezequiel": 5.8975}, {"desc": "Internet", "valor": 112.47, "eliel": 28.1175, "gisele": 28.1175, "vitoria": 28.1175, "ezequiel": 28.1175}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2026-09", "label": "Setembro 2026", "year": 2026, "month": 9, "items": [{"desc": "Aluguel", "valor": 1100.0, "eliel": 275.0, "gisele": 275.0, "vitoria": 275.0, "ezequiel": 275.0}, {"desc": "Energia", "valor": 125.25, "eliel": 31.3125, "gisele": 31.3125, "vitoria": 31.3125, "ezequiel": 31.3125}, {"desc": "Água", "valor": 80.26, "eliel": 20.065, "gisele": 20.065, "vitoria": 20.065, "ezequiel": 20.065}, {"desc": "Internet", "valor": 114.93, "eliel": 28.7325, "gisele": 28.7325, "vitoria": 28.7325, "ezequiel": 28.7325}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2026-08", "label": "Agosto 2026", "year": 2026, "month": 8, "items": [{"desc": "Aluguel", "valor": 1100.0, "eliel": 275.0, "gisele": 275.0, "vitoria": 275.0, "ezequiel": 275.0}, {"desc": "Energia", "valor": 135.82, "eliel": 33.955, "gisele": 33.955, "vitoria": 33.955, "ezequiel": 33.955}, {"desc": "Água", "valor": 84.43, "eliel": 21.1075, "gisele": 21.1075, "vitoria": 21.1075, "ezequiel": 21.1075}, {"desc": "Internet", "valor": 114.93, "eliel": 28.7325, "gisele": 28.7325, "vitoria": 28.7325, "ezequiel": 28.7325}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2026-07", "label": "Julho 2026", "year": 2026, "month": 7, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 135.19, "eliel": 33.7975, "gisele": 33.7975, "vitoria": 33.7975, "ezequiel": 33.7975}, {"desc": "Água", "valor": 76.1, "eliel": 19.025, "gisele": 19.025, "vitoria": 19.025, "ezequiel": 19.025}, {"desc": "Internet", "valor": 113.7, "eliel": 28.425, "gisele": 28.425, "vitoria": 28.425, "ezequiel": 28.425}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2026-06", "label": "Junho 2026", "year": 2026, "month": 6, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 148.68, "eliel": 37.17, "gisele": 37.17, "vitoria": 37.17, "ezequiel": 37.17}, {"desc": "Água", "valor": 71.93, "eliel": 17.9825, "gisele": 17.9825, "vitoria": 17.9825, "ezequiel": 17.9825}, {"desc": "Internet", "valor": 113.7, "eliel": 28.425, "gisele": 28.425, "vitoria": 28.425, "ezequiel": 28.425}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2026-05", "label": "Maio 2026", "year": 2026, "month": 5, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 149.5, "eliel": 37.375, "gisele": 37.375, "vitoria": 37.375, "ezequiel": 37.375}, {"desc": "Água", "valor": 76.1, "eliel": 19.025, "gisele": 19.025, "vitoria": 19.025, "ezequiel": 19.025}, {"desc": "Internet", "valor": 113.7, "eliel": 28.425, "gisele": 28.425, "vitoria": 28.425, "ezequiel": 28.425}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2026-04", "label": "Abril 2026", "year": 2026, "month": 4, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 159.64, "eliel": 39.91, "gisele": 39.91, "vitoria": 39.91, "ezequiel": 39.91}, {"desc": "Água", "valor": 82.99, "eliel": 20.7475, "gisele": 20.7475, "vitoria": 20.7475, "ezequiel": 20.7475}, {"desc": "Internet", "valor": 112.47, "eliel": 28.1175, "gisele": 28.1175, "vitoria": 28.1175, "ezequiel": 28.1175}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2026-03", "label": "Março 2026", "year": 2026, "month": 3, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 150.28, "eliel": 37.57, "gisele": 37.57, "vitoria": 37.57, "ezequiel": 37.57}, {"desc": "Água", "valor": 72.28, "eliel": 18.07, "gisele": 18.07, "vitoria": 18.07, "ezequiel": 18.07}, {"desc": "Internet", "valor": 113.97, "eliel": 28.4925, "gisele": 28.4925, "vitoria": 28.4925, "ezequiel": 28.4925}, {"desc": "Alimentação", "valor": 680.0, "eliel": 170.0, "gisele": 170.0, "vitoria": 170.0, "ezequiel": 170.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}, {"desc": "Agua Atrasada", "valor": 97.44, "eliel": 24.36, "gisele": 24.36, "vitoria": 24.36, "ezequiel": 24.36}]}, {"id": "2026-01", "label": "Janeiro 2026", "year": 2026, "month": 1, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 169.14, "eliel": 42.285, "gisele": 42.285, "vitoria": 42.285, "ezequiel": 42.285}, {"desc": "Água", "valor": 78.81, "eliel": 19.7025, "gisele": 19.7025, "vitoria": 19.7025, "ezequiel": 19.7025}, {"desc": "Internet", "valor": 111.7, "eliel": 27.925, "gisele": 27.925, "vitoria": 27.925, "ezequiel": 27.925}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2025-12", "label": "Dezembro 2025", "year": 2025, "month": 12, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 151.92, "eliel": 37.98, "gisele": 37.98, "vitoria": 37.98, "ezequiel": 37.98}, {"desc": "Água", "valor": 107.84, "eliel": 26.96, "gisele": 26.96, "vitoria": 26.96, "ezequiel": 26.96}, {"desc": "Internet", "valor": 111.7, "eliel": 27.925, "gisele": 27.925, "vitoria": 27.925, "ezequiel": 27.925}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2025-11", "label": "Novembro 2025", "year": 2025, "month": 11, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 136.08, "eliel": 34.02, "gisele": 34.02, "vitoria": 34.02, "ezequiel": 34.02}, {"desc": "Água", "valor": 37.4, "eliel": 9.35, "gisele": 9.35, "vitoria": 9.35, "ezequiel": 9.35}, {"desc": "Internet", "valor": 112.31, "eliel": 28.0775, "gisele": 28.0775, "vitoria": 28.0775, "ezequiel": 28.0775}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2025-10", "label": "Outubro 2025", "year": 2025, "month": 10, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 176.44, "eliel": 44.11, "gisele": 44.11, "vitoria": 44.11, "ezequiel": 44.11}, {"desc": "Água", "valor": 71.59, "eliel": 17.8975, "gisele": 17.8975, "vitoria": 17.8975, "ezequiel": 17.8975}, {"desc": "Internet", "valor": 110.47, "eliel": 27.6175, "gisele": 27.6175, "vitoria": 27.6175, "ezequiel": 27.6175}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2025-09", "label": "Setembro 2025", "year": 2025, "month": 9, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 143.85, "eliel": 35.9625, "gisele": 35.9625, "vitoria": 35.9625, "ezequiel": 35.9625}, {"desc": "Água", "valor": 71.59, "eliel": 17.8975, "gisele": 17.8975, "vitoria": 17.8975, "ezequiel": 17.8975}, {"desc": "Internet", "valor": 111.7, "eliel": 27.925, "gisele": 27.925, "vitoria": 27.925, "ezequiel": 27.925}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "Celular Ezequiel", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 40.0}]}, {"id": "2025-08", "label": "Agosto 2025", "year": 2025, "month": 8, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 139.42, "eliel": 34.855, "gisele": 34.855, "vitoria": 34.855, "ezequiel": 34.855}, {"desc": "Água", "valor": 75.67, "eliel": 18.9175, "gisele": 18.9175, "vitoria": 18.9175, "ezequiel": 18.9175}, {"desc": "Internet", "valor": 113.54, "eliel": 28.385, "gisele": 28.385, "vitoria": 28.385, "ezequiel": 28.385}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}]}, {"id": "2025-07", "label": "Julho 2025", "year": 2025, "month": 7, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 125.04, "eliel": 31.26, "gisele": 31.26, "vitoria": 31.26, "ezequiel": 31.26}, {"desc": "Água", "valor": 62.75, "eliel": 15.6875, "gisele": 15.6875, "vitoria": 15.6875, "ezequiel": 15.6875}, {"desc": "Internet", "valor": 116.0, "eliel": 29.0, "gisele": 29.0, "vitoria": 29.0, "ezequiel": 29.0}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}]}, {"id": "2025-06", "label": "Junho 2025", "year": 2025, "month": 6, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 142.31, "eliel": 35.5775, "gisele": 35.5775, "vitoria": 35.5775, "ezequiel": 35.5775}, {"desc": "Água", "valor": 70.18, "eliel": 17.545, "gisele": 17.545, "vitoria": 17.545, "ezequiel": 17.545}, {"desc": "Internet", "valor": 118.89, "eliel": 29.7225, "gisele": 29.7225, "vitoria": 29.7225, "ezequiel": 29.7225}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}]}, {"id": "2025-05", "label": "Maio 2025", "year": 2025, "month": 5, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 143.05, "eliel": 35.7625, "gisele": 35.7625, "vitoria": 35.7625, "ezequiel": 35.7625}, {"desc": "Água", "valor": 55.75, "eliel": 13.9375, "gisele": 13.9375, "vitoria": 13.9375, "ezequiel": 13.9375}, {"desc": "Internet", "valor": 113.54, "eliel": 28.385, "gisele": 28.385, "vitoria": 28.385, "ezequiel": 28.385}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}]}, {"id": "2025-04", "label": "Abril 2025", "year": 2025, "month": 4, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 0.0, "eliel": 0.0, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 0.0}, {"desc": "Água", "valor": 55.91, "eliel": 13.9775, "gisele": 13.9775, "vitoria": 13.9775, "ezequiel": 13.9775}, {"desc": "Internet", "valor": 113.54, "eliel": 28.385, "gisele": 28.385, "vitoria": 28.385, "ezequiel": 28.385}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}, {"desc": "Medicare", "valor": 34.9, "eliel": 8.725, "gisele": 8.725, "vitoria": 8.725, "ezequiel": 8.725}, {"desc": "EDP Seguro", "valor": 137.74, "eliel": 34.435, "gisele": 34.435, "vitoria": 34.435, "ezequiel": 34.435}]}, {"id": "2025-03", "label": "Março 2025", "year": 2025, "month": 3, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 140.54, "eliel": 35.135, "gisele": 35.135, "vitoria": 35.135, "ezequiel": 35.135}, {"desc": "Água", "valor": 66.17, "eliel": 16.5425, "gisele": 16.5425, "vitoria": 16.5425, "ezequiel": 16.5425}, {"desc": "Internet", "valor": 114.77, "eliel": 28.6925, "gisele": 28.6925, "vitoria": 28.6925, "ezequiel": 28.6925}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 17.99, "eliel": 4.4975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}]}, {"id": "2025-02", "label": "Fevereiro 2025", "year": 2025, "month": 2, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 154.1, "eliel": 38.525, "gisele": 38.525, "vitoria": 38.525, "ezequiel": 38.525}, {"desc": "Água", "valor": 72.89, "eliel": 18.2225, "gisele": 18.2225, "vitoria": 18.2225, "ezequiel": 18.2225}, {"desc": "Internet", "valor": 117.85, "eliel": 29.4625, "gisele": 29.4625, "vitoria": 29.4625, "ezequiel": 29.4625}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}]}, {"id": "2025-01", "label": "Janeiro 2025", "year": 2025, "month": 1, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 145.06, "eliel": 36.265, "gisele": 36.265, "vitoria": 36.265, "ezequiel": 36.265}, {"desc": "Água", "valor": 61.26, "eliel": 15.315, "gisele": 15.315, "vitoria": 15.315, "ezequiel": 15.315}, {"desc": "Internet", "valor": 112.93, "eliel": 28.2325, "gisele": 28.2325, "vitoria": 28.2325, "ezequiel": 28.2325}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 30.0, "ezequiel": 0.0}]}, {"id": "2024-12", "label": "Dezembro 2024", "year": 2024, "month": 12, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 124.91, "eliel": 31.2275, "gisele": 31.2275, "vitoria": 31.2275, "ezequiel": 31.2275}, {"desc": "Água", "valor": 55.81, "eliel": 13.9525, "gisele": 13.9525, "vitoria": 13.9525, "ezequiel": 13.9525}, {"desc": "Internet", "valor": 111.27, "eliel": 27.8175, "gisele": 27.8175, "vitoria": 27.8175, "ezequiel": 27.8175}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}, {"desc": "Celular Bia", "valor": 25.5, "eliel": 12.75, "gisele": 12.75, "vitoria": 0.0, "ezequiel": 0.0}]}, {"id": "2024-11", "label": "Novembro 2024", "year": 2024, "month": 11, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 122.74, "eliel": 30.685, "gisele": 30.685, "vitoria": 30.685, "ezequiel": 30.685}, {"desc": "Água", "valor": 58.94, "eliel": 14.735, "gisele": 14.735, "vitoria": 14.735, "ezequiel": 14.735}, {"desc": "Internet", "valor": 113.73, "eliel": 28.4325, "gisele": 28.4325, "vitoria": 28.4325, "ezequiel": 28.4325}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-10", "label": "Outubro 2024", "year": 2024, "month": 10, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 148.98, "eliel": 37.245, "gisele": 37.245, "vitoria": 37.245, "ezequiel": 37.245}, {"desc": "Água", "valor": 121.4, "eliel": 30.35, "gisele": 30.35, "vitoria": 30.35, "ezequiel": 30.35}, {"desc": "Internet", "valor": 118.04, "eliel": 29.51, "gisele": 29.51, "vitoria": 29.51, "ezequiel": 29.51}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-09", "label": "Setembro 2024", "year": 2024, "month": 9, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 87.19, "eliel": 21.7975, "gisele": 21.7975, "vitoria": 21.7975, "ezequiel": 21.7975}, {"desc": "Água", "valor": 22.17, "eliel": 5.5425, "gisele": 5.5425, "vitoria": 5.5425, "ezequiel": 5.5425}, {"desc": "Internet", "valor": 78.5, "eliel": 19.625, "gisele": 19.625, "vitoria": 19.625, "ezequiel": 19.625}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-08", "label": "Agosto 2024", "year": 2024, "month": 8, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 118.37, "eliel": 29.5925, "gisele": 29.5925, "vitoria": 29.5925, "ezequiel": 29.5925}, {"desc": "Água", "valor": 22.17, "eliel": 5.5425, "gisele": 5.5425, "vitoria": 5.5425, "ezequiel": 5.5425}, {"desc": "Internet", "valor": 72.97, "eliel": 18.2425, "gisele": 18.2425, "vitoria": 18.2425, "ezequiel": 18.2425}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-07", "label": "Julho 2024", "year": 2024, "month": 7, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 26.86, "eliel": 6.715, "gisele": 6.715, "vitoria": 6.715, "ezequiel": 6.715}, {"desc": "Água", "valor": 29.14, "eliel": 7.285, "gisele": 7.285, "vitoria": 7.285, "ezequiel": 7.285}, {"desc": "Internet", "valor": 77.48, "eliel": 19.37, "gisele": 19.37, "vitoria": 19.37, "ezequiel": 19.37}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-06", "label": "Junho 2024", "year": 2024, "month": 6, "items": [{"desc": "Aluguel", "valor": 1000.0, "eliel": 250.0, "gisele": 250.0, "vitoria": 250.0, "ezequiel": 250.0}, {"desc": "Energia", "valor": 27.05, "eliel": 6.7625, "gisele": 6.7625, "vitoria": 6.7625, "ezequiel": 6.7625}, {"desc": "Água", "valor": 44.16, "eliel": 11.04, "gisele": 11.04, "vitoria": 11.04, "ezequiel": 11.04}, {"desc": "Internet", "valor": 64.18, "eliel": 16.045, "gisele": 16.045, "vitoria": 16.045, "ezequiel": 16.045}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-05", "label": "Maio 2024", "year": 2024, "month": 5, "items": [{"desc": "Aluguel", "valor": 640.0, "eliel": 190.0, "gisele": 190.0, "vitoria": 130.0, "ezequiel": 130.0}, {"desc": "Energia", "valor": 26.76, "eliel": 6.69, "gisele": 6.69, "vitoria": 6.69, "ezequiel": 6.69}, {"desc": "Água", "valor": 41.46, "eliel": 10.365, "gisele": 10.365, "vitoria": 10.365, "ezequiel": 10.365}, {"desc": "Internet", "valor": 67.87, "eliel": 16.9675, "gisele": 16.9675, "vitoria": 16.9675, "ezequiel": 16.9675}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-04", "label": "Abril 2024", "year": 2024, "month": 4, "items": [{"desc": "Aluguel", "valor": 640.0, "eliel": 190.0, "gisele": 190.0, "vitoria": 130.0, "ezequiel": 130.0}, {"desc": "Energia", "valor": 27.79, "eliel": 6.9475, "gisele": 6.9475, "vitoria": 6.9475, "ezequiel": 6.9475}, {"desc": "Água", "valor": 44.38, "eliel": 11.095, "gisele": 11.095, "vitoria": 11.095, "ezequiel": 11.095}, {"desc": "Internet", "valor": 63.56, "eliel": 15.89, "gisele": 15.89, "vitoria": 15.89, "ezequiel": 15.89}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}, {"desc": "Netflix", "valor": 15.99, "eliel": 3.9975, "gisele": 4.0, "vitoria": 4.0, "ezequiel": 4.0}]}, {"id": "2024-03", "label": "Março 2024", "year": 2024, "month": 3, "items": [{"desc": "Aluguel", "valor": 640.0, "eliel": 190.0, "gisele": 190.0, "vitoria": 130.0, "ezequiel": 130.0}, {"desc": "Energia", "valor": 26.93, "eliel": 6.7325, "gisele": 6.7325, "vitoria": 6.7325, "ezequiel": 6.7325}, {"desc": "Água", "valor": 38.54, "eliel": 9.635, "gisele": 9.635, "vitoria": 9.635, "ezequiel": 9.635}, {"desc": "Internet", "valor": 66.64, "eliel": 16.66, "gisele": 16.66, "vitoria": 16.66, "ezequiel": 16.66}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}]}, {"id": "2024-02", "label": "Fevereiro 2024", "year": 2024, "month": 2, "items": [{"desc": "Aluguel", "valor": 640.0, "eliel": 190.0, "gisele": 190.0, "vitoria": 130.0, "ezequiel": 130.0}, {"desc": "Energia", "valor": 26.09, "eliel": 6.5225, "gisele": 6.5225, "vitoria": 6.5225, "ezequiel": 6.5225}, {"desc": "Água", "valor": 50.0, "eliel": 12.5, "gisele": 12.5, "vitoria": 12.5, "ezequiel": 12.5}, {"desc": "Internet", "valor": 62.95, "eliel": 15.7375, "gisele": 15.7375, "vitoria": 15.7375, "ezequiel": 15.7375}, {"desc": "Alimentação", "valor": 640.0, "eliel": 160.0, "gisele": 160.0, "vitoria": 160.0, "ezequiel": 160.0}]}, {"id": "2024-01", "label": "Janeiro 2024", "year": 2024, "month": 1, "items": [{"desc": "Aluguel", "valor": 640.0, "eliel": 190.0, "gisele": 190.0, "vitoria": 130.0, "ezequiel": 130.0}, {"desc": "Energia", "valor": 1.62, "eliel": 0.405, "gisele": 0.405, "vitoria": 0.405, "ezequiel": 0.405}, {"desc": "Água", "valor": 49.86, "eliel": 12.465, "gisele": 12.465, "vitoria": 12.465, "ezequiel": 12.465}, {"desc": "Internet", "valor": 66.79, "eliel": 16.6975, "gisele": 16.6975, "vitoria": 16.6975, "ezequiel": 16.6975}, {"desc": "Alimentação", "valor": 600.0, "eliel": 150.0, "gisele": 150.0, "vitoria": 150.0, "ezequiel": 150.0}, {"desc": "Advogado 5/5", "valor": 125.75, "eliel": 62.875, "gisele": 62.875, "vitoria": 0.0, "ezequiel": 0.0}]}, {"id": "2023-12", "label": "Dezembro 2023", "year": 2023, "month": 12, "items": [{"desc": "Aluguel", "valor": 640.0, "eliel": 190.0, "gisele": 190.0, "vitoria": 130.0, "ezequiel": 130.0}, {"desc": "Energia", "valor": 27.5, "eliel": 6.875, "gisele": 6.875, "vitoria": 6.875, "ezequiel": 6.875}, {"desc": "Água", "valor": 29.86, "eliel": 7.465, "gisele": 7.465, "vitoria": 7.465, "ezequiel": 7.465}, {"desc": "Internet", "valor": 67.87, "eliel": 16.9675, "gisele": 16.9675, "vitoria": 16.9675, "ezequiel": 16.9675}, {"desc": "Alimentação", "valor": 600.0, "eliel": 150.0, "gisele": 150.0, "vitoria": 150.0, "ezequiel": 150.0}, {"desc": "Advogado 4/5", "valor": 125.75, "eliel": 62.875, "gisele": 62.875, "vitoria": 0.0, "ezequiel": 0.0}]}, {"id": "2023-11", "label": "Novembro 2023", "year": 2023, "month": 11, "items": [{"desc": "Aluguel", "valor": 600.0, "eliel": 180.0, "gisele": 180.0, "vitoria": 120.0, "ezequiel": 120.0}, {"desc": "Energia", "valor": 25.92, "eliel": 6.48, "gisele": 6.48, "vitoria": 6.48, "ezequiel": 6.48}, {"desc": "Água", "valor": 56.38, "eliel": 14.095, "gisele": 14.095, "vitoria": 14.095, "ezequiel": 14.095}, {"desc": "Internet", "valor": 56.18, "eliel": 14.045, "gisele": 14.045, "vitoria": 14.045, "ezequiel": 14.045}, {"desc": "Alimentação", "valor": 600.0, "eliel": 150.0, "gisele": 150.0, "vitoria": 150.0, "ezequiel": 150.0}, {"desc": "Advogado 3/5", "valor": 125.75, "eliel": 62.875, "gisele": 62.875, "vitoria": 0.0, "ezequiel": 0.0}]}, {"id": "2023-10", "label": "Outubro 2023", "year": 2023, "month": 10, "items": [{"desc": "Aluguel", "valor": 600.0, "eliel": 180.0, "gisele": 180.0, "vitoria": 120.0, "ezequiel": 120.0}, {"desc": "Energia", "valor": 26.5, "eliel": 6.25, "gisele": 6.25, "vitoria": 6.625, "ezequiel": 6.625}, {"desc": "Água", "valor": 70.5, "eliel": 17.625, "gisele": 17.625, "vitoria": 17.625, "ezequiel": 17.625}, {"desc": "Internet", "valor": 52.92, "eliel": 13.23, "gisele": 13.23, "vitoria": 13.23, "ezequiel": 13.23}, {"desc": "Alimentação", "valor": 600.0, "eliel": 150.0, "gisele": 150.0, "vitoria": 150.0, "ezequiel": 150.0}, {"desc": "Advogado 2/5", "valor": 125.75, "eliel": 62.875, "gisele": 62.875, "vitoria": 0.0, "ezequiel": 0.0}]}, {"id": "2023-09", "label": "Setembro 2023", "year": 2023, "month": 9, "items": [{"desc": "Aluguel", "valor": 600.0, "eliel": 180.0, "gisele": 180.0, "vitoria": 120.0, "ezequiel": 120.0}, {"desc": "Energia", "valor": 25.0, "eliel": 6.25, "gisele": 6.25, "vitoria": 6.25, "ezequiel": 6.25}, {"desc": "Água", "valor": 42.27, "eliel": 10.5675, "gisele": 10.5675, "vitoria": 10.5675, "ezequiel": 10.5675}, {"desc": "Internet", "valor": 52.89, "eliel": 13.2225, "gisele": 13.2225, "vitoria": 13.2225, "ezequiel": 13.2225}, {"desc": "Alimentação", "valor": 600.0, "eliel": 150.0, "gisele": 150.0, "vitoria": 150.0, "ezequiel": 150.0}, {"desc": "Advogado", "valor": 125.75, "eliel": 62.875, "gisele": 62.875, "vitoria": 0.0, "ezequiel": 0.0}, {"desc": "Cartão Oney Auchan", "valor": 0.0, "eliel": 85.39, "gisele": 0.0, "vitoria": 0.0, "ezequiel": 0.0}]}];
+  <!-- Modal genérico de confirmação / informação -->
+  <div id="confirmModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="confirmTitle"></h3>
+        <button id="btnCloseConfirmModal" class="modal-close" aria-label="Fechar">&times;</button>
+      </div>
+      <div id="confirmBody" class="modal-body"></div>
+      <div class="modal-actions">
+        <button id="btnConfirmCancel" class="btn-dark">Cancelar</button>
+        <button id="btnConfirmOk" class="btn-primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_DATA = [/* Dezembro de 2026: valores copiados de novembro de 2026 - confirmar os valores antes de usar. */{"id":"2026-12","label":"Dezembro 2026","year":2026,"month":12,"items":[{"desc":"Aluguel","valor":1100.0,"eliel":275.0,"gisele":275.0,"vitoria":275.0,"ezequiel":275.0,"due":null},{"desc":"Energia","valor":151.32,"eliel":37.83,"gisele":37.83,"vitoria":37.83,"ezequiel":37.83,"due":null},{"desc":"Água","valor":50.45,"eliel":12.6125,"gisele":12.6125,"vitoria":12.6125,"ezequiel":12.6125,"due":null},{"desc":"Internet","valor":116.22,"eliel":29.055,"gisele":29.055,"vitoria":29.055,"ezequiel":29.055,"due":null},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null}]},{"id":"2026-11","label":"Novembro 2026","year":2026,"month":11,"items":[{"desc":"Aluguel","valor":1100.0,"eliel":275.0,"gisele":275.0,"vitoria":275.0,"ezequiel":275.0,"due":null},{"desc":"Energia","valor":151.32,"eliel":37.83,"gisele":37.83,"vitoria":37.83,"ezequiel":37.83,"due":null},{"desc":"Água","valor":50.45,"eliel":12.6125,"gisele":12.6125,"vitoria":12.6125,"ezequiel":12.6125,"due":null},{"desc":"Internet","valor":116.22,"eliel":29.055,"gisele":29.055,"vitoria":29.055,"ezequiel":29.055,"due":null},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null}]},{"id":"2026-10","label":"Outubro 2026","year":2026,"month":10,"items":[{"desc":"Aluguel","valor":1100.0,"eliel":275.0,"gisele":275.0,"vitoria":275.0,"ezequiel":275.0,"due":null},{"desc":"Energia","valor":110.46,"eliel":27.615,"gisele":27.615,"vitoria":27.615,"ezequiel":27.615,"due":null},{"desc":"Água","valor":23.59,"eliel":5.8975,"gisele":5.8975,"vitoria":5.8975,"ezequiel":5.8975,"due":null},{"desc":"Internet","valor":112.47,"eliel":28.1175,"gisele":28.1175,"vitoria":28.1175,"ezequiel":28.1175,"due":null},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0,"due":null}]},{"id":"2026-09","label":"Setembro 2026","year":2026,"month":9,"items":[{"desc":"Aluguel","valor":1100.0,"eliel":275.0,"gisele":275.0,"vitoria":275.0,"ezequiel":275.0,"due":null},{"desc":"Energia","valor":125.25,"eliel":31.3125,"gisele":31.3125,"vitoria":31.3125,"ezequiel":31.3125,"due":null},{"desc":"Água","valor":80.26,"eliel":20.065,"gisele":20.065,"vitoria":20.065,"ezequiel":20.065,"due":null},{"desc":"Internet","valor":114.93,"eliel":28.7325,"gisele":28.7325,"vitoria":28.7325,"ezequiel":28.7325,"due":null},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0,"due":null}]},{"id":"2026-08","label":"Agosto 2026","year":2026,"month":8,"items":[{"desc":"Aluguel","valor":1100.0,"eliel":275.0,"gisele":275.0,"vitoria":275.0,"ezequiel":275.0,"due":null},{"desc":"Energia","valor":135.82,"eliel":33.955,"gisele":33.955,"vitoria":33.955,"ezequiel":33.955,"due":null},{"desc":"Água","valor":84.43,"eliel":21.1075,"gisele":21.1075,"vitoria":21.1075,"ezequiel":21.1075,"due":null},{"desc":"Internet","valor":114.93,"eliel":28.7325,"gisele":28.7325,"vitoria":28.7325,"ezequiel":28.7325,"due":null},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0,"due":null}]},{"id":"2026-07","label":"Julho 2026","year":2026,"month":7,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":135.19,"eliel":33.7975,"gisele":33.7975,"vitoria":33.7975,"ezequiel":33.7975,"due":null},{"desc":"Água","valor":76.1,"eliel":19.025,"gisele":19.025,"vitoria":19.025,"ezequiel":19.025,"due":null},{"desc":"Internet","valor":113.7,"eliel":28.425,"gisele":28.425,"vitoria":28.425,"ezequiel":28.425,"due":null},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0,"due":null}]},{"id":"2026-06","label":"Junho 2026","year":2026,"month":6,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":148.68,"eliel":37.17,"gisele":37.17,"vitoria":37.17,"ezequiel":37.17,"due":null},{"desc":"Água","valor":71.93,"eliel":17.9825,"gisele":17.9825,"vitoria":17.9825,"ezequiel":17.9825,"due":null},{"desc":"Internet","valor":113.7,"eliel":28.425,"gisele":28.425,"vitoria":28.425,"ezequiel":28.425,"due":null},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0,"due":null}]},{"id":"2026-05","label":"Maio 2026","year":2026,"month":5,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":149.5,"eliel":37.375,"gisele":37.375,"vitoria":37.375,"ezequiel":37.375,"due":null},{"desc":"Água","valor":76.1,"eliel":19.025,"gisele":19.025,"vitoria":19.025,"ezequiel":19.025,"due":null},{"desc":"Internet","valor":113.7,"eliel":28.425,"gisele":28.425,"vitoria":28.425,"ezequiel":28.425,"due":null},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0,"due":null}]},{"id":"2026-04","label":"Abril 2026","year":2026,"month":4,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":159.64,"eliel":39.91,"gisele":39.91,"vitoria":39.91,"ezequiel":39.91,"due":null},{"desc":"Água","valor":82.99,"eliel":20.7475,"gisele":20.7475,"vitoria":20.7475,"ezequiel":20.7475,"due":null},{"desc":"Internet","valor":112.47,"eliel":28.1175,"gisele":28.1175,"vitoria":28.1175,"ezequiel":28.1175,"due":null},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0,"due":null}]},{"id":"2026-03","label":"Março 2026","year":2026,"month":3,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":150.28,"eliel":37.57,"gisele":37.57,"vitoria":37.57,"ezequiel":37.57,"due":null},{"desc":"Água","valor":72.28,"eliel":18.07,"gisele":18.07,"vitoria":18.07,"ezequiel":18.07,"due":null},{"desc":"Internet","valor":113.97,"eliel":28.4925,"gisele":28.4925,"vitoria":28.4925,"ezequiel":28.4925,"due":null},{"desc":"Alimentação","valor":680.0,"eliel":170.0,"gisele":170.0,"vitoria":170.0,"ezequiel":170.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0,"due":null},{"desc":"Agua Atrasada","valor":97.44,"eliel":24.36,"gisele":24.36,"vitoria":24.36,"ezequiel":24.36,"due":null}]},/* Fevereiro de 2026: valores copiados de janeiro de 2026 - confirmar os valores antes de usar. */{"id":"2026-02","label":"Fevereiro 2026","year":2026,"month":2,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":169.14,"eliel":42.285,"gisele":42.285,"vitoria":42.285,"ezequiel":42.285,"due":null},{"desc":"Água","valor":78.81,"eliel":19.7025,"gisele":19.7025,"vitoria":19.7025,"ezequiel":19.7025,"due":null},{"desc":"Internet","valor":111.7,"eliel":27.925,"gisele":27.925,"vitoria":27.925,"ezequiel":27.925,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0,"due":null}]},{"id":"2026-01","label":"Janeiro 2026","year":2026,"month":1,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":169.14,"eliel":42.285,"gisele":42.285,"vitoria":42.285,"ezequiel":42.285,"due":null},{"desc":"Água","valor":78.81,"eliel":19.7025,"gisele":19.7025,"vitoria":19.7025,"ezequiel":19.7025,"due":null},{"desc":"Internet","valor":111.7,"eliel":27.925,"gisele":27.925,"vitoria":27.925,"ezequiel":27.925,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0,"due":null}]},{"id":"2025-12","label":"Dezembro 2025","year":2025,"month":12,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":151.92,"eliel":37.98,"gisele":37.98,"vitoria":37.98,"ezequiel":37.98,"due":null},{"desc":"Água","valor":107.84,"eliel":26.96,"gisele":26.96,"vitoria":26.96,"ezequiel":26.96,"due":null},{"desc":"Internet","valor":111.7,"eliel":27.925,"gisele":27.925,"vitoria":27.925,"ezequiel":27.925,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0,"due":null}]},{"id":"2025-11","label":"Novembro 2025","year":2025,"month":11,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":136.08,"eliel":34.02,"gisele":34.02,"vitoria":34.02,"ezequiel":34.02,"due":null},{"desc":"Água","valor":37.4,"eliel":9.35,"gisele":9.35,"vitoria":9.35,"ezequiel":9.35,"due":null},{"desc":"Internet","valor":112.31,"eliel":28.0775,"gisele":28.0775,"vitoria":28.0775,"ezequiel":28.0775,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0,"due":null}]},{"id":"2025-10","label":"Outubro 2025","year":2025,"month":10,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":176.44,"eliel":44.11,"gisele":44.11,"vitoria":44.11,"ezequiel":44.11,"due":null},{"desc":"Água","valor":71.59,"eliel":17.8975,"gisele":17.8975,"vitoria":17.8975,"ezequiel":17.8975,"due":null},{"desc":"Internet","valor":110.47,"eliel":27.6175,"gisele":27.6175,"vitoria":27.6175,"ezequiel":27.6175,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0,"due":null}]},{"id":"2025-09","label":"Setembro 2025","year":2025,"month":9,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":143.85,"eliel":35.9625,"gisele":35.9625,"vitoria":35.9625,"ezequiel":35.9625,"due":null},{"desc":"Água","valor":71.59,"eliel":17.8975,"gisele":17.8975,"vitoria":17.8975,"ezequiel":17.8975,"due":null},{"desc":"Internet","valor":111.7,"eliel":27.925,"gisele":27.925,"vitoria":27.925,"ezequiel":27.925,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"Celular Ezequiel","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":40.0,"due":null}]},{"id":"2025-08","label":"Agosto 2025","year":2025,"month":8,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":139.42,"eliel":34.855,"gisele":34.855,"vitoria":34.855,"ezequiel":34.855,"due":null},{"desc":"Água","valor":75.67,"eliel":18.9175,"gisele":18.9175,"vitoria":18.9175,"ezequiel":18.9175,"due":null},{"desc":"Internet","valor":113.54,"eliel":28.385,"gisele":28.385,"vitoria":28.385,"ezequiel":28.385,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null}]},{"id":"2025-07","label":"Julho 2025","year":2025,"month":7,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":125.04,"eliel":31.26,"gisele":31.26,"vitoria":31.26,"ezequiel":31.26,"due":null},{"desc":"Água","valor":62.75,"eliel":15.6875,"gisele":15.6875,"vitoria":15.6875,"ezequiel":15.6875,"due":null},{"desc":"Internet","valor":116.0,"eliel":29.0,"gisele":29.0,"vitoria":29.0,"ezequiel":29.0,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null}]},{"id":"2025-06","label":"Junho 2025","year":2025,"month":6,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":142.31,"eliel":35.5775,"gisele":35.5775,"vitoria":35.5775,"ezequiel":35.5775,"due":null},{"desc":"Água","valor":70.18,"eliel":17.545,"gisele":17.545,"vitoria":17.545,"ezequiel":17.545,"due":null},{"desc":"Internet","valor":118.89,"eliel":29.7225,"gisele":29.7225,"vitoria":29.7225,"ezequiel":29.7225,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null}]},{"id":"2025-05","label":"Maio 2025","year":2025,"month":5,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":143.05,"eliel":35.7625,"gisele":35.7625,"vitoria":35.7625,"ezequiel":35.7625,"due":null},{"desc":"Água","valor":55.75,"eliel":13.9375,"gisele":13.9375,"vitoria":13.9375,"ezequiel":13.9375,"due":null},{"desc":"Internet","valor":113.54,"eliel":28.385,"gisele":28.385,"vitoria":28.385,"ezequiel":28.385,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null}]},{"id":"2025-04","label":"Abril 2025","year":2025,"month":4,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":0.0,"eliel":0.0,"gisele":0.0,"vitoria":0.0,"ezequiel":0.0,"due":null},{"desc":"Água","valor":55.91,"eliel":13.9775,"gisele":13.9775,"vitoria":13.9775,"ezequiel":13.9775,"due":null},{"desc":"Internet","valor":113.54,"eliel":28.385,"gisele":28.385,"vitoria":28.385,"ezequiel":28.385,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null},{"desc":"Medicare","valor":34.9,"eliel":8.725,"gisele":8.725,"vitoria":8.725,"ezequiel":8.725,"due":null},{"desc":"EDP Seguro","valor":137.74,"eliel":34.435,"gisele":34.435,"vitoria":34.435,"ezequiel":34.435,"due":null}]},{"id":"2025-03","label":"Março 2025","year":2025,"month":3,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":140.54,"eliel":35.135,"gisele":35.135,"vitoria":35.135,"ezequiel":35.135,"due":null},{"desc":"Água","valor":66.17,"eliel":16.5425,"gisele":16.5425,"vitoria":16.5425,"ezequiel":16.5425,"due":null},{"desc":"Internet","valor":114.77,"eliel":28.6925,"gisele":28.6925,"vitoria":28.6925,"ezequiel":28.6925,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":17.99,"eliel":4.4975,"gisele":4.4975,"vitoria":4.4975,"ezequiel":4.4975,"due":null},{"desc":"Celular","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null}]},{"id":"2025-02","label":"Fevereiro 2025","year":2025,"month":2,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":154.1,"eliel":38.525,"gisele":38.525,"vitoria":38.525,"ezequiel":38.525,"due":null},{"desc":"Água","valor":72.89,"eliel":18.2225,"gisele":18.2225,"vitoria":18.2225,"ezequiel":18.2225,"due":null},{"desc":"Internet","valor":117.85,"eliel":29.4625,"gisele":29.4625,"vitoria":29.4625,"ezequiel":29.4625,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":15.99,"eliel":3.9975,"gisele":3.9975,"vitoria":3.9975,"ezequiel":3.9975,"due":null},{"desc":"Celular","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null}]},{"id":"2025-01","label":"Janeiro 2025","year":2025,"month":1,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":145.06,"eliel":36.265,"gisele":36.265,"vitoria":36.265,"ezequiel":36.265,"due":null},{"desc":"Água","valor":61.26,"eliel":15.315,"gisele":15.315,"vitoria":15.315,"ezequiel":15.315,"due":null},{"desc":"Internet","valor":112.93,"eliel":28.2325,"gisele":28.2325,"vitoria":28.2325,"ezequiel":28.2325,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":15.99,"eliel":3.9975,"gisele":3.9975,"vitoria":3.9975,"ezequiel":3.9975,"due":null},{"desc":"Celular","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":30.0,"ezequiel":0.0,"due":null}]},{"id":"2024-12","label":"Dezembro 2024","year":2024,"month":12,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":124.91,"eliel":31.2275,"gisele":31.2275,"vitoria":31.2275,"ezequiel":31.2275,"due":null},{"desc":"Água","valor":55.81,"eliel":13.9525,"gisele":13.9525,"vitoria":13.9525,"ezequiel":13.9525,"due":null},{"desc":"Internet","valor":111.27,"eliel":27.8175,"gisele":27.8175,"vitoria":27.8175,"ezequiel":27.8175,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":15.99,"eliel":3.9975,"gisele":3.9975,"vitoria":3.9975,"ezequiel":3.9975,"due":null},{"desc":"Celular Bia","valor":25.5,"eliel":12.75,"gisele":12.75,"vitoria":0.0,"ezequiel":0.0,"due":null}]},{"id":"2024-11","label":"Novembro 2024","year":2024,"month":11,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":122.74,"eliel":30.685,"gisele":30.685,"vitoria":30.685,"ezequiel":30.685,"due":null},{"desc":"Água","valor":58.94,"eliel":14.735,"gisele":14.735,"vitoria":14.735,"ezequiel":14.735,"due":null},{"desc":"Internet","valor":113.73,"eliel":28.4325,"gisele":28.4325,"vitoria":28.4325,"ezequiel":28.4325,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":15.99,"eliel":3.9975,"gisele":3.9975,"vitoria":3.9975,"ezequiel":3.9975,"due":null}]},{"id":"2024-10","label":"Outubro 2024","year":2024,"month":10,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":148.98,"eliel":37.245,"gisele":37.245,"vitoria":37.245,"ezequiel":37.245,"due":null},{"desc":"Água","valor":121.4,"eliel":30.35,"gisele":30.35,"vitoria":30.35,"ezequiel":30.35,"due":null},{"desc":"Internet","valor":118.04,"eliel":29.51,"gisele":29.51,"vitoria":29.51,"ezequiel":29.51,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":15.99,"eliel":3.9975,"gisele":3.9975,"vitoria":3.9975,"ezequiel":3.9975,"due":null}]},{"id":"2024-09","label":"Setembro 2024","year":2024,"month":9,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":87.19,"eliel":21.7975,"gisele":21.7975,"vitoria":21.7975,"ezequiel":21.7975,"due":null},{"desc":"Água","valor":22.17,"eliel":5.5425,"gisele":5.5425,"vitoria":5.5425,"ezequiel":5.5425,"due":null},{"desc":"Internet","valor":78.5,"eliel":19.625,"gisele":19.625,"vitoria":19.625,"ezequiel":19.625,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":15.99,"eliel":3.9975,"gisele":3.9975,"vitoria":3.9975,"ezequiel":3.9975,"due":null}]},{"id":"2024-08","label":"Agosto 2024","year":2024,"month":8,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":118.37,"eliel":29.5925,"gisele":29.5925,"vitoria":29.5925,"ezequiel":29.5925,"due":null},{"desc":"Água","valor":22.17,"eliel":5.5425,"gisele":5.5425,"vitoria":5.5425,"ezequiel":5.5425,"due":null},{"desc":"Internet","valor":72.97,"eliel":18.2425,"gisele":18.2425,"vitoria":18.2425,"ezequiel":18.2425,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":15.99,"eliel":3.9975,"gisele":3.9975,"vitoria":3.9975,"ezequiel":3.9975,"due":null}]},{"id":"2024-07","label":"Julho 2024","year":2024,"month":7,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":26.86,"eliel":6.715,"gisele":6.715,"vitoria":6.715,"ezequiel":6.715,"due":null},{"desc":"Água","valor":29.14,"eliel":7.285,"gisele":7.285,"vitoria":7.285,"ezequiel":7.285,"due":null},{"desc":"Internet","valor":77.48,"eliel":19.37,"gisele":19.37,"vitoria":19.37,"ezequiel":19.37,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":15.99,"eliel":3.9975,"gisele":3.9975,"vitoria":3.9975,"ezequiel":3.9975,"due":null}]},{"id":"2024-06","label":"Junho 2024","year":2024,"month":6,"items":[{"desc":"Aluguel","valor":1000.0,"eliel":250.0,"gisele":250.0,"vitoria":250.0,"ezequiel":250.0,"due":null},{"desc":"Energia","valor":27.05,"eliel":6.7625,"gisele":6.7625,"vitoria":6.7625,"ezequiel":6.7625,"due":null},{"desc":"Água","valor":44.16,"eliel":11.04,"gisele":11.04,"vitoria":11.04,"ezequiel":11.04,"due":null},{"desc":"Internet","valor":64.18,"eliel":16.045,"gisele":16.045,"vitoria":16.045,"ezequiel":16.045,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":15.99,"eliel":3.9975,"gisele":3.9975,"vitoria":3.9975,"ezequiel":3.9975,"due":null}]},{"id":"2024-05","label":"Maio 2024","year":2024,"month":5,"items":[{"desc":"Aluguel","valor":640.0,"eliel":190.0,"gisele":190.0,"vitoria":130.0,"ezequiel":130.0,"due":null},{"desc":"Energia","valor":26.76,"eliel":6.69,"gisele":6.69,"vitoria":6.69,"ezequiel":6.69,"due":null},{"desc":"Água","valor":41.46,"eliel":10.365,"gisele":10.365,"vitoria":10.365,"ezequiel":10.365,"due":null},{"desc":"Internet","valor":67.87,"eliel":16.9675,"gisele":16.9675,"vitoria":16.9675,"ezequiel":16.9675,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":15.99,"eliel":3.9975,"gisele":3.9975,"vitoria":3.9975,"ezequiel":3.9975,"due":null}]},{"id":"2024-04","label":"Abril 2024","year":2024,"month":4,"items":[{"desc":"Aluguel","valor":640.0,"eliel":190.0,"gisele":190.0,"vitoria":130.0,"ezequiel":130.0,"due":null},{"desc":"Energia","valor":27.79,"eliel":6.9475,"gisele":6.9475,"vitoria":6.9475,"ezequiel":6.9475,"due":null},{"desc":"Água","valor":44.38,"eliel":11.095,"gisele":11.095,"vitoria":11.095,"ezequiel":11.095,"due":null},{"desc":"Internet","valor":63.56,"eliel":15.89,"gisele":15.89,"vitoria":15.89,"ezequiel":15.89,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null},{"desc":"Netflix","valor":15.99,"eliel":3.9975,"gisele":3.9975,"vitoria":3.9975,"ezequiel":3.9975,"due":null}]},{"id":"2024-03","label":"Março 2024","year":2024,"month":3,"items":[{"desc":"Aluguel","valor":640.0,"eliel":190.0,"gisele":190.0,"vitoria":130.0,"ezequiel":130.0,"due":null},{"desc":"Energia","valor":26.93,"eliel":6.7325,"gisele":6.7325,"vitoria":6.7325,"ezequiel":6.7325,"due":null},{"desc":"Água","valor":38.54,"eliel":9.635,"gisele":9.635,"vitoria":9.635,"ezequiel":9.635,"due":null},{"desc":"Internet","valor":66.64,"eliel":16.66,"gisele":16.66,"vitoria":16.66,"ezequiel":16.66,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null}]},{"id":"2024-02","label":"Fevereiro 2024","year":2024,"month":2,"items":[{"desc":"Aluguel","valor":640.0,"eliel":190.0,"gisele":190.0,"vitoria":130.0,"ezequiel":130.0,"due":null},{"desc":"Energia","valor":26.09,"eliel":6.5225,"gisele":6.5225,"vitoria":6.5225,"ezequiel":6.5225,"due":null},{"desc":"Água","valor":50.0,"eliel":12.5,"gisele":12.5,"vitoria":12.5,"ezequiel":12.5,"due":null},{"desc":"Internet","valor":62.95,"eliel":15.7375,"gisele":15.7375,"vitoria":15.7375,"ezequiel":15.7375,"due":null},{"desc":"Alimentação","valor":640.0,"eliel":160.0,"gisele":160.0,"vitoria":160.0,"ezequiel":160.0,"due":null}]},{"id":"2024-01","label":"Janeiro 2024","year":2024,"month":1,"items":[{"desc":"Aluguel","valor":640.0,"eliel":190.0,"gisele":190.0,"vitoria":130.0,"ezequiel":130.0,"due":null},{"desc":"Energia","valor":1.62,"eliel":0.405,"gisele":0.405,"vitoria":0.405,"ezequiel":0.405,"due":null},{"desc":"Água","valor":49.86,"eliel":12.465,"gisele":12.465,"vitoria":12.465,"ezequiel":12.465,"due":null},{"desc":"Internet","valor":66.79,"eliel":16.6975,"gisele":16.6975,"vitoria":16.6975,"ezequiel":16.6975,"due":null},{"desc":"Alimentação","valor":600.0,"eliel":150.0,"gisele":150.0,"vitoria":150.0,"ezequiel":150.0,"due":null},{"desc":"Advogado 5/5","valor":125.75,"eliel":62.875,"gisele":62.875,"vitoria":0.0,"ezequiel":0.0,"due":null}]},{"id":"2023-12","label":"Dezembro 2023","year":2023,"month":12,"items":[{"desc":"Aluguel","valor":640.0,"eliel":190.0,"gisele":190.0,"vitoria":130.0,"ezequiel":130.0,"due":null},{"desc":"Energia","valor":27.5,"eliel":6.875,"gisele":6.875,"vitoria":6.875,"ezequiel":6.875,"due":null},{"desc":"Água","valor":29.86,"eliel":7.465,"gisele":7.465,"vitoria":7.465,"ezequiel":7.465,"due":null},{"desc":"Internet","valor":67.87,"eliel":16.9675,"gisele":16.9675,"vitoria":16.9675,"ezequiel":16.9675,"due":null},{"desc":"Alimentação","valor":600.0,"eliel":150.0,"gisele":150.0,"vitoria":150.0,"ezequiel":150.0,"due":null},{"desc":"Advogado 4/5","valor":125.75,"eliel":62.875,"gisele":62.875,"vitoria":0.0,"ezequiel":0.0,"due":null}]},{"id":"2023-11","label":"Novembro 2023","year":2023,"month":11,"items":[{"desc":"Aluguel","valor":600.0,"eliel":180.0,"gisele":180.0,"vitoria":120.0,"ezequiel":120.0,"due":null},{"desc":"Energia","valor":25.92,"eliel":6.48,"gisele":6.48,"vitoria":6.48,"ezequiel":6.48,"due":null},{"desc":"Água","valor":56.38,"eliel":14.095,"gisele":14.095,"vitoria":14.095,"ezequiel":14.095,"due":null},{"desc":"Internet","valor":56.18,"eliel":14.045,"gisele":14.045,"vitoria":14.045,"ezequiel":14.045,"due":null},{"desc":"Alimentação","valor":600.0,"eliel":150.0,"gisele":150.0,"vitoria":150.0,"ezequiel":150.0,"due":null},{"desc":"Advogado 3/5","valor":125.75,"eliel":62.875,"gisele":62.875,"vitoria":0.0,"ezequiel":0.0,"due":null}]},{"id":"2023-10","label":"Outubro 2023","year":2023,"month":10,"items":[{"desc":"Aluguel","valor":600.0,"eliel":180.0,"gisele":180.0,"vitoria":120.0,"ezequiel":120.0,"due":null},{"desc":"Energia","valor":26.5,"eliel":6.25,"gisele":6.25,"vitoria":6.625,"ezequiel":6.625,"due":null},{"desc":"Água","valor":70.5,"eliel":17.625,"gisele":17.625,"vitoria":17.625,"ezequiel":17.625,"due":null},{"desc":"Internet","valor":52.92,"eliel":13.23,"gisele":13.23,"vitoria":13.23,"ezequiel":13.23,"due":null},{"desc":"Alimentação","valor":600.0,"eliel":150.0,"gisele":150.0,"vitoria":150.0,"ezequiel":150.0,"due":null},{"desc":"Advogado 2/5","valor":125.75,"eliel":62.875,"gisele":62.875,"vitoria":0.0,"ezequiel":0.0,"due":null}]},{"id":"2023-09","label":"Setembro 2023","year":2023,"month":9,"items":[{"desc":"Aluguel","valor":600.0,"eliel":180.0,"gisele":180.0,"vitoria":120.0,"ezequiel":120.0,"due":null},{"desc":"Energia","valor":25.0,"eliel":6.25,"gisele":6.25,"vitoria":6.25,"ezequiel":6.25,"due":null},{"desc":"Água","valor":42.27,"eliel":10.5675,"gisele":10.5675,"vitoria":10.5675,"ezequiel":10.5675,"due":null},{"desc":"Internet","valor":52.89,"eliel":13.2225,"gisele":13.2225,"vitoria":13.2225,"ezequiel":13.2225,"due":null},{"desc":"Alimentação","valor":600.0,"eliel":150.0,"gisele":150.0,"vitoria":150.0,"ezequiel":150.0,"due":null},{"desc":"Advogado","valor":125.75,"eliel":62.875,"gisele":62.875,"vitoria":0.0,"ezequiel":0.0,"due":null},{"desc":"Cartão Oney Auchan","valor":0.0,"eliel":85.39,"gisele":0.0,"vitoria":0.0,"ezequiel":0.0,"due":null}]}];
     const STORAGE_KEY = "contas_a_pagar_state_v3";
     const SYNC_CFG_KEY = "contas_a_pagar_firebase_cfg_v1";
+    const MONTH_NAMES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
     let state = loadLocalState();
-    let currentMonthId = state.months[0]?.id || "2026-11";
-    let chartInstance = null;
+    let currentMonthId = state.months[0] ? state.months[0].id : "2026-12";
+    let editingIdx = null;
     let unsubscribeSnapshot = null;
+    let fbApi = null;
 
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.months) && parsed.months.length > 0) return parsed;
+          if (Array.isArray(parsed.months) && parsed.months.length > 0) {
+            const migrated = migrateState(parsed);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          }
         }
       } catch (e) { console.error(e); }
       return {
         updatedAt: new Date().toISOString(),
-        months: INITIAL_DATA.map(m => ({
-          ...m,
-          items: m.items.map((it, idx) => ({ ...it, id: `${m.id}-${idx}`, paid: false }))
-        }))
+        months: INITIAL_DATA.map(function (m) {
+          return {
+            id: m.id, label: m.label, year: m.year, month: m.month,
+            advances: { gisele: 0, vitoria: 0, ezequiel: 0 },
+            items: m.items.map(function (it, idx) {
+              return { id: m.id + "-" + idx, desc: it.desc, valor: it.valor, eliel: it.eliel, gisele: it.gisele, vitoria: it.vitoria, ezequiel: it.ezequiel, due: (it.due === undefined || it.due === null) ? null : it.due, paid: false };
+            })
+          };
+        })
       };
+    }
+
+    // Netflix: divisão em partes iguais (÷ 4) entre os quatro.
+    function applyNetflixRule(it) {
+      var v = Number(it.valor || 0);
+      var part = v / 4;
+      it.eliel = part;
+      it.gisele = part;
+      it.vitoria = part;
+      it.ezequiel = part;
+    }
+
+    function cloneItemsUnpaid(sourceItems, newMonthId) {
+      return sourceItems.map(function (it, idx) {
+        return { id: newMonthId + "-" + idx, desc: it.desc, valor: it.valor, eliel: it.eliel, gisele: it.gisele, vitoria: it.vitoria, ezequiel: it.ezequiel, due: (it.due === undefined || it.due === null) ? null : it.due, paid: false };
+      });
+    }
+
+    function ensureMonth(months, id, label, cloneFromId) {
+      if (months.some(function (m) { return m.id === id; })) return;
+      var src = null;
+      for (var i = 0; i < months.length; i++) { if (months[i].id === cloneFromId) { src = months[i]; break; } }
+      if (!src) return;
+      var parts = id.split("-");
+      months.push({
+        id: id, label: label, year: Number(parts[0]), month: Number(parts[1]),
+        advances: { gisele: 0, vitoria: 0, ezequiel: 0 },
+        items: cloneItemsUnpaid(src.items, id)
+      });
+    }
+
+    // Migração de dados guardados (versões anteriores): garante o campo de
+    // vencimento e os adiantamentos, corrige as divisões da Netflix e
+    // acrescenta os meses que faltavam (fevereiro e dezembro de 2026).
+    function migrateState(parsed) {
+      var months = parsed.months;
+      months.forEach(function (m) {
+        if (!m.advances) m.advances = { gisele: 0, vitoria: 0, ezequiel: 0 };
+        m.advances.gisele = Math.max(0, Number(m.advances.gisele || 0));
+        m.advances.vitoria = Math.max(0, Number(m.advances.vitoria || 0));
+        m.advances.ezequiel = Math.max(0, Number(m.advances.ezequiel || 0));
+        m.items.forEach(function (it) {
+          if (it.due === undefined) it.due = null;
+          if (it.paid === undefined) it.paid = false;
+          if (it.desc === "Netflix") applyNetflixRule(it);
+        });
+      });
+      // Fevereiro de 2026 e dezembro de 2026: valores copiados de janeiro e de
+      // novembro de 2026 — confirmar os valores antes de usar.
+      ensureMonth(months, "2026-02", "Fevereiro 2026", "2026-01");
+      ensureMonth(months, "2026-12", "Dezembro 2026", "2026-11");
+      months.sort(function (a, b) { return b.id.localeCompare(a.id); });
+      return parsed;
     }
 
     function formatEur(val) {
@@ -193,13 +499,20 @@
       return Number(val || 0).toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + " €";
     }
 
-    async function saveState(syncRemote = true) {
+    function setSyncUI(status, text) {
+      var dot = document.getElementById("syncDot");
+      dot.className = "dot" + (status === "ok" ? " ok" : status === "error" ? " err" : "");
+      document.getElementById("syncStatusText").textContent = text;
+    }
+
+    async function saveState(syncRemote) {
+      if (syncRemote === undefined) syncRemote = true;
       state.updatedAt = new Date().toISOString();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       document.getElementById("lastSavedText").textContent = "Guardado: " + new Date(state.updatedAt).toLocaleTimeString("pt-PT");
-      if (syncRemote && window._firestoreDocRef) {
+      if (syncRemote && window._firestoreDocRef && fbApi) {
         try {
-          await setDoc(window._firestoreDocRef, state);
+          await fbApi.setDoc(window._firestoreDocRef, state);
         } catch (err) {
           console.error("Erro ao sincronizar com Firestore:", err);
         }
@@ -207,14 +520,28 @@
     }
 
     function getCurrentMonth() {
-      return state.months.find(m => m.id === currentMonthId) || state.months[0];
+      for (var i = 0; i < state.months.length; i++) {
+        if (state.months[i].id === currentMonthId) return state.months[i];
+      }
+      return state.months[0];
+    }
+
+    // Adiantamentos do mês (valores que Gisele, Vitória e Ezequiel já
+    // adiantaram ao Eliel). Garante o objeto mesmo em dados antigos.
+    function getAdvances(month) {
+      if (!month.advances) month.advances = { gisele: 0, vitoria: 0, ezequiel: 0 };
+      var a = month.advances;
+      a.gisele = Math.max(0, Number(a.gisele || 0));
+      a.vitoria = Math.max(0, Number(a.vitoria || 0));
+      a.ezequiel = Math.max(0, Number(a.ezequiel || 0));
+      return a;
     }
 
     function renderMonthSelect() {
-      const sel = document.getElementById("monthSelect");
+      var sel = document.getElementById("monthSelect");
       sel.innerHTML = "";
-      state.months.forEach(m => {
-        const opt = document.createElement("option");
+      state.months.forEach(function (m) {
+        var opt = document.createElement("option");
         opt.value = m.id;
         opt.textContent = m.label;
         if (m.id === currentMonthId) opt.selected = true;
@@ -222,20 +549,41 @@
       });
     }
 
+    function isCurrentMonth(m) {
+      var now = new Date();
+      return m.year === now.getFullYear() && m.month === now.getMonth() + 1;
+    }
+
+    function isOverdue(m, item) {
+      if (!isCurrentMonth(m) || item.paid) return false;
+      if (item.due === null || item.due === undefined) return false;
+      return Number(item.due) < new Date().getDate();
+    }
+
     function renderAll() {
       renderMonthSelect();
-      const month = getCurrentMonth();
-      const tbody = document.getElementById("billsTableBody");
+      var month = getCurrentMonth();
+      var tbody = document.getElementById("billsTableBody");
       tbody.innerHTML = "";
 
-      let total = 0, sumEliel = 0, sumGisele = 0, sumVitoria = 0, sumEzequiel = 0, paidCount = 0;
+      var total = 0, sumEliel = 0, sumGisele = 0, sumVitoria = 0, sumEzequiel = 0, paidCount = 0;
 
-      month.items.forEach((item, idx) => {
-        const v = Number(item.valor || 0);
-        const e = Number(item.eliel || 0);
-        const g = Number(item.gisele || 0);
-        const vi = Number(item.vitoria || 0);
-        const ez = Number(item.ezequiel || 0);
+      if (month.items.length === 0) {
+        var emptyTr = document.createElement("tr");
+        emptyTr.className = "empty-row";
+        var emptyTd = document.createElement("td");
+        emptyTd.colSpan = 9;
+        emptyTd.textContent = "Ainda não há contas neste mês. Adicione a primeira conta acima.";
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
+      }
+
+      month.items.forEach(function (item, idx) {
+        var v = Number(item.valor || 0);
+        var e = Number(item.eliel || 0);
+        var g = Number(item.gisele || 0);
+        var vi = Number(item.vitoria || 0);
+        var ez = Number(item.ezequiel || 0);
 
         total += v;
         sumEliel += e;
@@ -244,242 +592,609 @@
         sumEzequiel += ez;
         if (item.paid) paidCount++;
 
-        const tr = document.createElement("tr");
-        tr.className = item.paid ? "bg-emerald-950/20 text-slate-400" : "hover:bg-slate-800/40";
-        tr.innerHTML = `
-          <td class="py-3 px-4">
-            <input type="checkbox" ${item.paid ? "checked" : ""} data-idx="${idx}" class="paid-checkbox w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
-          </td>
-          <td class="py-3 px-4 font-medium ${item.paid ? "line-through text-slate-500" : "text-white"}">${item.desc}</td>
-          <td class="py-3 px-4 text-right font-semibold text-emerald-400">${formatEur(v)}</td>
-          <td class="py-3 px-4 text-right">${formatSplit(e)}</td>
-          <td class="py-3 px-4 text-right">${formatSplit(g)}</td>
-          <td class="py-3 px-4 text-right">${formatSplit(vi)}</td>
-          <td class="py-3 px-4 text-right">${formatSplit(ez)}</td>
-          <td class="py-3 px-4 text-center">
-            <button data-idx="${idx}" class="delete-btn text-xs text-rose-400 hover:text-rose-300 px-2 py-1">Remover</button>
-          </td>
-        `;
+        var overdue = isOverdue(month, item);
+        var tr = document.createElement("tr");
+        tr.className = (item.paid ? "paid" : "") + (overdue ? " overdue" : "");
+
+        var tdPaid = document.createElement("td");
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!item.paid;
+        cb.className = "paid-checkbox";
+        cb.setAttribute("data-idx", String(idx));
+        cb.addEventListener("change", function (ev) {
+          var i = Number(ev.target.getAttribute("data-idx"));
+          month.items[i].paid = ev.target.checked;
+          renderAll();
+          saveState(true);
+        });
+        tdPaid.appendChild(cb);
+        tr.appendChild(tdPaid);
+
+        var tdDesc = document.createElement("td");
+        tdDesc.textContent = item.desc;
+        if (item.paid) tdDesc.className = "desc-paid";
+        tr.appendChild(tdDesc);
+
+        var tdValor = document.createElement("td");
+        tdValor.className = "text-right money";
+        tdValor.textContent = formatEur(v);
+        tr.appendChild(tdValor);
+
+        [[e], [g], [vi], [ez]].forEach(function (pair) {
+          var td = document.createElement("td");
+          td.className = "text-right";
+          td.textContent = formatSplit(pair[0]);
+          tr.appendChild(td);
+        });
+
+        var tdDue = document.createElement("td");
+        tdDue.className = "text-center";
+        if (item.due === null || item.due === undefined || item.due === "") {
+          tdDue.textContent = "—";
+        } else {
+          tdDue.textContent = "dia " + item.due;
+          if (overdue) {
+            var badge = document.createElement("span");
+            badge.className = "badge-overdue";
+            badge.textContent = "em atraso";
+            tdDue.appendChild(badge);
+          }
+        }
+        tr.appendChild(tdDue);
+
+        var tdActions = document.createElement("td");
+        tdActions.className = "text-center";
+        var editBtn = document.createElement("button");
+        editBtn.className = "link-btn edit";
+        editBtn.textContent = "Editar";
+        editBtn.setAttribute("data-idx", String(idx));
+        editBtn.addEventListener("click", function (ev) {
+          startEdit(Number(ev.target.getAttribute("data-idx")));
+        });
+        var delBtn = document.createElement("button");
+        delBtn.className = "link-btn";
+        delBtn.textContent = "Remover";
+        delBtn.setAttribute("data-idx", String(idx));
+        delBtn.addEventListener("click", function (ev) {
+          var i = Number(ev.target.getAttribute("data-idx"));
+          month.items.splice(i, 1);
+          if (editingIdx === i) cancelEdit();
+          else if (editingIdx !== null && editingIdx > i) editingIdx--;
+          renderAll();
+          saveState(true);
+        });
+        tdActions.appendChild(editBtn);
+        tdActions.appendChild(delBtn);
+        tr.appendChild(tdActions);
+
         tbody.appendChild(tr);
       });
 
       document.getElementById("cardTotal").textContent = formatEur(total);
-      document.getElementById("cardPaidSummary").textContent = `${paidCount} de ${month.items.length} contas pagas`;
+      document.getElementById("cardPaidSummary").textContent = paidCount + " de " + month.items.length + " contas pagas";
       document.getElementById("cardEliel").textContent = formatEur(sumEliel);
       document.getElementById("cardGisele").textContent = formatEur(sumGisele);
       document.getElementById("cardVitoria").textContent = formatEur(sumVitoria);
       document.getElementById("cardEzequiel").textContent = formatEur(sumEzequiel);
 
-      document.querySelectorAll(".paid-checkbox").forEach(cb => {
-        cb.addEventListener("change", async (e) => {
-          const i = Number(e.target.dataset.idx);
-          month.items[i].paid = e.target.checked;
-          renderAll();
-          await saveState(true);
-        });
-      });
+      var adv = getAdvances(month);
+      var dueGisele = Math.max(0, sumGisele - adv.gisele);
+      var dueVitoria = Math.max(0, sumVitoria - adv.vitoria);
+      var dueEzequiel = Math.max(0, sumEzequiel - adv.ezequiel);
+      function dueText(due, advanced) {
+        if (due <= 0.005 && advanced > 0.005) return "Quitado ✓";
+        return "Falta: " + formatEur(due);
+      }
+      document.getElementById("cardGiseleAdv").textContent = "Adiantado: " + formatEur(adv.gisele);
+      document.getElementById("cardGiseleDue").textContent = dueText(dueGisele, adv.gisele);
+      document.getElementById("cardVitoriaAdv").textContent = "Adiantado: " + formatEur(adv.vitoria);
+      document.getElementById("cardVitoriaDue").textContent = dueText(dueVitoria, adv.vitoria);
+      document.getElementById("cardEzequielAdv").textContent = "Adiantado: " + formatEur(adv.ezequiel);
+      document.getElementById("cardEzequielDue").textContent = dueText(dueEzequiel, adv.ezequiel);
 
-      document.querySelectorAll(".delete-btn").forEach(btn => {
-        btn.addEventListener("click", async (e) => {
-          const i = Number(e.target.dataset.idx);
-          month.items.splice(i, 1);
-          renderAll();
-          await saveState(true);
-        });
-      });
+      document.getElementById("advGisele").value = adv.gisele;
+      document.getElementById("advVitoria").value = adv.vitoria;
+      document.getElementById("advEzequiel").value = adv.ezequiel;
+      var totalAdv = adv.gisele + adv.vitoria + adv.ezequiel;
+      var totalDue = dueGisele + dueVitoria + dueEzequiel;
+      document.getElementById("advancesSummary").textContent =
+        "Adiantado neste mês: " + formatEur(totalAdv) + " · Ainda falta receber: " + formatEur(totalDue);
 
       renderChart();
     }
 
     function renderChart() {
-      const ctx = document.getElementById("evolutionChart").getContext("2d");
-      const ordered = [...state.months].reverse();
-      const labels = ordered.map(m => m.label);
-      const totals = ordered.map(m => m.items.reduce((acc, it) => acc + Number(it.valor || 0), 0));
+      var canvas = document.getElementById("evolutionChart");
+      if (!canvas) return;
+      var ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      var dpr = window.devicePixelRatio || 1;
+      var cssW = canvas.clientWidth || (canvas.parentElement ? canvas.parentElement.clientWidth : 800) || 800;
+      var cssH = canvas.clientHeight || 256;
+      if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
 
-      if (chartInstance) chartInstance.destroy();
-      chartInstance = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels,
-          datasets: [{
-            label: "Total Mensal (€)",
-            data: totals,
-            borderColor: "#34d399",
-            backgroundColor: "rgba(52, 211, 153, 0.15)",
-            fill: true,
-            tension: 0.3,
-            pointRadius: 3
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: "#cbd5e1" } } },
-          scales: {
-            x: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
-            y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
-          }
-        }
+      var ordered = state.months.slice().reverse();
+      var labels = ordered.map(function (m) { return m.label; });
+      var totals = ordered.map(function (m) {
+        return m.items.reduce(function (acc, it) { return acc + Number(it.valor || 0); }, 0);
+      });
+      if (labels.length === 0) return;
+
+      var maxVal = Math.max.apply(null, totals.concat([1]));
+      var padL = 64, padR = 16, padT = 16, padB = 30;
+      var plotW = Math.max(10, cssW - padL - padR);
+      var plotH = Math.max(10, cssH - padT - padB);
+
+      function x(i) { return padL + (labels.length === 1 ? plotW / 2 : (i / (labels.length - 1)) * plotW); }
+      function y(v) { return padT + plotH - (v / maxVal) * plotH; }
+
+      // Grelha e eixo Y
+      ctx.strokeStyle = "#1e293b";
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      var steps = 4;
+      for (var s = 0; s <= steps; s++) {
+        var gv = (maxVal / steps) * s;
+        var gy = y(gv);
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(cssW - padR, gy);
+        ctx.stroke();
+        ctx.fillText(Math.round(gv).toLocaleString("pt-PT") + " €", padL - 8, gy);
+      }
+
+      // Rótulos do eixo X (um em cada N, para não sobrepor)
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      var step = Math.max(1, Math.ceil(labels.length / 12));
+      for (var i = 0; i < labels.length; i += step) {
+        ctx.fillText(labels[i], x(i), cssH - padB + 8);
+      }
+
+      // Área e linha
+      ctx.beginPath();
+      totals.forEach(function (v, i) {
+        if (i === 0) ctx.moveTo(x(i), y(v));
+        else ctx.lineTo(x(i), y(v));
+      });
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.lineTo(x(totals.length - 1), padT + plotH);
+      ctx.lineTo(x(0), padT + plotH);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(52, 211, 153, 0.15)";
+      ctx.fill();
+
+      // Pontos
+      ctx.fillStyle = "#34d399";
+      totals.forEach(function (v, i) {
+        ctx.beginPath();
+        ctx.arc(x(i), y(v), 3, 0, Math.PI * 2);
+        ctx.fill();
       });
     }
 
-    document.getElementById("monthSelect").addEventListener("change", (e) => {
-      currentMonthId = e.target.value;
-      renderAll();
-    });
+    window.addEventListener("resize", renderChart);
 
-    document.getElementById("itemMode").addEventListener("change", (e) => {
-      const row = document.getElementById("customSplitsRow");
-      if (e.target.value === "custom") row.classList.remove("hidden"), row.classList.add("grid");
-      else row.classList.add("hidden"), row.classList.remove("grid");
-    });
+    function showFormError(msg) {
+      var el = document.getElementById("formError");
+      if (msg) { el.textContent = msg; el.classList.add("show"); }
+      else { el.textContent = ""; el.classList.remove("show"); }
+    }
 
-    document.getElementById("addItemForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const desc = document.getElementById("itemDesc").value.trim();
-      const valor = parseFloat(document.getElementById("itemValor").value || "0");
-      const mode = document.getElementById("itemMode").value;
-      if (!desc) return;
+    function readFormValues() {
+      var desc = document.getElementById("itemDesc").value.trim();
+      var valor = parseFloat(document.getElementById("itemValor").value || "0");
+      var mode = document.getElementById("itemMode").value;
+      var dueRaw = document.getElementById("itemDue").value.trim();
+      var due = null;
+      if (dueRaw !== "") {
+        var d = parseInt(dueRaw, 10);
+        if (isNaN(d) || d < 1 || d > 31) return { error: "O dia de vencimento tem de ser um número entre 1 e 31." };
+        due = d;
+      }
+      if (!desc) return { error: "Escreva uma descrição para a conta." };
+      if (isNaN(valor) || valor < 0) return { error: "O valor total tem de ser 0 ou maior." };
 
-      let eliel = 0, gisele = 0, vitoria = 0, ezequiel = 0;
+      var eliel = 0, gisele = 0, vitoria = 0, ezequiel = 0;
       if (mode === "equal4") {
-        const part = valor / 4;
+        var part = valor / 4;
         eliel = gisele = vitoria = ezequiel = part;
       } else if (mode === "netflix") {
-        gisele = vitoria = ezequiel = 4;
-        eliel = Math.max(0, valor - 12);
+        var part = valor / 4;
+        eliel = gisele = vitoria = ezequiel = part;
       } else {
         eliel = parseFloat(document.getElementById("splitEliel").value || "0");
         gisele = parseFloat(document.getElementById("splitGisele").value || "0");
         vitoria = parseFloat(document.getElementById("splitVitoria").value || "0");
         ezequiel = parseFloat(document.getElementById("splitEzequiel").value || "0");
+        if ([eliel, gisele, vitoria, ezequiel].some(function (n) { return isNaN(n) || n < 0; })) {
+          return { error: "Os valores manuais têm de ser 0 ou maiores." };
+        }
       }
+      return { desc: desc, valor: valor, mode: mode, due: due, eliel: eliel, gisele: gisele, vitoria: vitoria, ezequiel: ezequiel };
+    }
 
-      const month = getCurrentMonth();
-      month.items.push({
-        id: `${month.id}-${Date.now()}`,
-        desc,
-        valor,
-        eliel,
-        gisele,
-        vitoria,
-        ezequiel,
-        paid: false
-      });
-
-      e.target.reset();
+    function saveFormItem(values) {
+      var month = getCurrentMonth();
+      if (editingIdx !== null && month.items[editingIdx]) {
+        var existing = month.items[editingIdx];
+        existing.desc = values.desc;
+        existing.valor = values.valor;
+        existing.eliel = values.eliel;
+        existing.gisele = values.gisele;
+        existing.vitoria = values.vitoria;
+        existing.ezequiel = values.ezequiel;
+        existing.due = values.due;
+      } else {
+        month.items.push({
+          id: month.id + "-" + Date.now(),
+          desc: values.desc, valor: values.valor,
+          eliel: values.eliel, gisele: values.gisele, vitoria: values.vitoria, ezequiel: values.ezequiel,
+          due: values.due, paid: false
+        });
+      }
+      cancelEdit();
       renderAll();
-      await saveState(true);
+      saveState(true);
+    }
+
+    function startEdit(idx) {
+      showTab("contas");
+      var month = getCurrentMonth();
+      var item = month.items[idx];
+      if (!item) return;
+      editingIdx = idx;
+      document.getElementById("itemDesc").value = item.desc;
+      document.getElementById("itemValor").value = item.valor;
+      var mode = "custom";
+      var v = Number(item.valor || 0);
+      if (Math.abs(Number(item.eliel) - v / 4) < 0.005 && Math.abs(Number(item.gisele) - v / 4) < 0.005) mode = "equal4";
+      else if (item.desc === "Netflix") mode = "netflix";
+      document.getElementById("itemMode").value = mode;
+      document.getElementById("itemDue").value = (item.due === null || item.due === undefined) ? "" : item.due;
+      document.getElementById("splitEliel").value = item.eliel;
+      document.getElementById("splitGisele").value = item.gisele;
+      document.getElementById("splitVitoria").value = item.vitoria;
+      document.getElementById("splitEzequiel").value = item.ezequiel;
+      updateCustomRow();
+      document.getElementById("editingText").textContent = "A editar: " + item.desc;
+      document.getElementById("editingBanner").classList.add("show");
+      document.getElementById("formTitle").textContent = "Editar Conta";
+      document.getElementById("btnSubmitItem").textContent = "Guardar Alterações";
+      showFormError(null);
+      document.getElementById("itemDesc").focus();
+    }
+
+    function cancelEdit() {
+      editingIdx = null;
+      document.getElementById("addItemForm").reset();
+      document.getElementById("splitEliel").value = "0";
+      document.getElementById("splitGisele").value = "0";
+      document.getElementById("splitVitoria").value = "0";
+      document.getElementById("splitEzequiel").value = "0";
+      updateCustomRow();
+      document.getElementById("editingBanner").classList.remove("show");
+      document.getElementById("formTitle").textContent = "Adicionar / Calcular Conta";
+      document.getElementById("btnSubmitItem").textContent = "Adicionar Conta";
+      showFormError(null);
+    }
+
+    function updateCustomRow() {
+      var row = document.getElementById("customSplitsRow");
+      if (document.getElementById("itemMode").value === "custom") row.classList.add("open");
+      else row.classList.remove("open");
+    }
+
+    document.getElementById("monthSelect").addEventListener("change", function (e) {
+      currentMonthId = e.target.value;
+      cancelEdit();
+      renderAll();
     });
 
-    document.getElementById("btnNewMonth").addEventListener("click", async () => {
-      const input = prompt("Digite o mês e ano (ex.: Dezembro 2026):");
-      if (!input) return;
-      const base = getCurrentMonth();
-      const newId = `${input.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}`;
-      const clonedItems = base.items.map((it, idx) => ({ ...it, id: `${newId}-${idx}`, paid: false }));
-      state.months.unshift({
-        id: newId,
-        label: input.trim(),
-        year: new Date().getFullYear(),
-        month: new Date().getMonth() + 1,
-        items: clonedItems
-      });
-      currentMonthId = newId;
-      renderAll();
-      await saveState(true);
+    document.getElementById("itemMode").addEventListener("change", updateCustomRow);
+
+    document.getElementById("addItemForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var values = readFormValues();
+      if (values.error) { showFormError(values.error); return; }
+      showFormError(null);
+      if (values.mode === "custom") {
+        var sum = values.eliel + values.gisele + values.vitoria + values.ezequiel;
+        if (Math.abs(sum - values.valor) > 0.005) {
+          openConfirm({
+            title: "Soma diferente do total",
+            body: "A soma das partes (" + formatEur(sum) + ") não é igual ao valor total (" + formatEur(values.valor) + "). Queres guardar mesmo assim?",
+            confirmText: "Guardar mesmo assim",
+            onConfirm: function () { saveFormItem(values); }
+          });
+          return;
+        }
+      }
+      saveFormItem(values);
     });
 
-    document.getElementById("btnExportJson").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
+    document.getElementById("btnCancelEdit").addEventListener("click", cancelEdit);
+
+    // ---- Guardar Adiantamentos ----
+    document.getElementById("btnSaveAdvances").addEventListener("click", function () {
+      var month = getCurrentMonth();
+      var adv = getAdvances(month);
+      function readAdv(id) {
+        var v = parseFloat(document.getElementById(id).value || "0");
+        return (isNaN(v) || v < 0) ? 0 : v;
+      }
+      adv.gisele = readAdv("advGisele");
+      adv.vitoria = readAdv("advVitoria");
+      adv.ezequiel = readAdv("advEzequiel");
+      month.advances = adv;
+      renderAll();
+      saveState(true);
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", function () {
+      var json = JSON.stringify(state, null, 2);
+      // No APK (WebView), as URLs blob não chegam ao DownloadManager:
+      // usar a ponte AndroidFileSaver para gravar em Transferências.
+      if (window.AndroidFileSaver && window.AndroidFileSaver.saveFile) {
+        var bytes = new TextEncoder().encode(json);
+        var binary = "";
+        var chunk = 0x8000;
+        for (var i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        window.AndroidFileSaver.saveFile("contas-a-pagar-backup.json", btoa(binary), "application/json");
+        return;
+      }
+      var blob = new Blob([json], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
       a.href = url;
       a.download = "contas-a-pagar-backup.json";
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
     });
 
-    // Sincronização Firebase Firestore
-    const modal = document.getElementById("syncModal");
-    document.getElementById("btnSyncConfig").addEventListener("click", () => {
-      const saved = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "{}");
-      document.getElementById("groupCodeInput").value = saved.groupCode || DEFAULT_GROUP_CODE;
-      document.getElementById("firebaseConfigInput").value = saved.rawConfig || DEFAULT_RAW_CONFIG;
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+    // ---- Modal genérico de confirmação / informação ----
+    var confirmCallback = null;
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function openConfirm(opts) {
+      document.getElementById("confirmTitle").textContent = opts.title;
+      document.getElementById("confirmBody").textContent = opts.body || "";
+      var okBtn = document.getElementById("btnConfirmOk");
+      okBtn.textContent = opts.confirmText || "Confirmar";
+      var cancelBtn = document.getElementById("btnConfirmCancel");
+      cancelBtn.style.display = opts.hideCancel ? "none" : "";
+      confirmCallback = opts.onConfirm || null;
+      openModal("confirmModal");
+    }
+
+    document.getElementById("btnConfirmOk").addEventListener("click", function () {
+      closeModal("confirmModal");
+      if (confirmCallback) { var cb = confirmCallback; confirmCallback = null; cb(); }
     });
-    document.getElementById("btnCloseModal").addEventListener("click", () => {
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
+    document.getElementById("btnConfirmCancel").addEventListener("click", function () {
+      confirmCallback = null;
+      closeModal("confirmModal");
+    });
+    document.getElementById("btnCloseConfirmModal").addEventListener("click", function () {
+      confirmCallback = null;
+      closeModal("confirmModal");
     });
 
-    function connectFirebase(groupCode, rawConfig) {
+    // ---- Modal Novo Mês ----
+    function defaultNewMonth() {
+      var cur = getCurrentMonth();
+      var y = cur.year, m = cur.month + 1;
+      if (m > 12) { m = 1; y += 1; }
+      return { year: y, month: m };
+    }
+
+    function openNewMonthModal() {
+      var sel = document.getElementById("newMonthSelect");
+      sel.innerHTML = "";
+      MONTH_NAMES.forEach(function (name, i) {
+        var opt = document.createElement("option");
+        opt.value = String(i + 1);
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+      var d = defaultNewMonth();
+      sel.value = String(d.month);
+      document.getElementById("newYearInput").value = String(d.year);
+      var err = document.getElementById("newMonthError");
+      err.textContent = "";
+      err.classList.remove("show");
+      openModal("newMonthModal");
+    }
+
+    document.getElementById("btnNewMonth").addEventListener("click", openNewMonthModal);
+    document.getElementById("btnCloseNewMonthModal").addEventListener("click", function () { closeModal("newMonthModal"); });
+    document.getElementById("btnCancelNewMonth").addEventListener("click", function () { closeModal("newMonthModal"); });
+
+    document.getElementById("btnCreateMonth").addEventListener("click", function () {
+      var monthNum = parseInt(document.getElementById("newMonthSelect").value, 10);
+      var yearNum = parseInt(document.getElementById("newYearInput").value, 10);
+      var err = document.getElementById("newMonthError");
+      if (isNaN(yearNum) || yearNum < 2020 || yearNum > 2100) {
+        err.textContent = "Escreva um ano válido (2020–2100).";
+        err.classList.add("show");
+        return;
+      }
+      var newId = yearNum + "-" + String(monthNum).padStart(2, "0");
+      if (state.months.some(function (m) { return m.id === newId; })) {
+        err.textContent = "Esse mês já existe. Escolha outro mês ou ano.";
+        err.classList.add("show");
+        return;
+      }
+      var base = getCurrentMonth();
+      state.months.unshift({
+        id: newId,
+        label: MONTH_NAMES[monthNum - 1] + " " + yearNum,
+        year: yearNum,
+        month: monthNum,
+        advances: { gisele: 0, vitoria: 0, ezequiel: 0 },
+        items: cloneItemsUnpaid(base.items, newId)
+      });
+      state.months.sort(function (a, b) { return b.id.localeCompare(a.id); });
+      currentMonthId = newId;
+      closeModal("newMonthModal");
+      cancelEdit();
+      renderAll();
+      saveState(true);
+    });
+
+    // ---- Apagar Mês ----
+    document.getElementById("btnDeleteMonth").addEventListener("click", function () {
+      var month = getCurrentMonth();
+      if (state.months.length <= 1) {
+        openConfirm({
+          title: "Não é possível apagar",
+          body: "Este é o último mês registado. Não é possível apagar o único mês existente.",
+          confirmText: "OK",
+          hideCancel: true
+        });
+        return;
+      }
+      openConfirm({
+        title: "Apagar mês?",
+        body: "O mês " + month.label + " (" + month.items.length + " contas) será apagado de todos os dispositivos. Esta ação não pode ser desfeita.",
+        confirmText: "Apagar mês",
+        onConfirm: function () {
+          state.months = state.months.filter(function (m) { return m.id !== month.id; });
+          currentMonthId = state.months[0].id;
+          cancelEdit();
+          renderAll();
+          saveState(true);
+        }
+      });
+    });
+
+    // ---- Sincronização Firebase (Firestore) ----
+    var syncModal = document.getElementById("syncModal");
+    document.getElementById("btnSyncConfig").addEventListener("click", function () {
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "{}"); } catch (e) { saved = {}; }
+      document.getElementById("groupCodeInput").value = saved.groupCode || DEFAULT_GROUP_CODE;
+      document.getElementById("firebaseConfigInput").value = saved.rawConfig || DEFAULT_RAW_CONFIG;
+      openModal("syncModal");
+    });
+    document.getElementById("btnCloseModal").addEventListener("click", function () { closeModal("syncModal"); });
+
+    async function loadFirebase() {
+      if (fbApi) return fbApi;
+      var appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+      var fsMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+      fbApi = {
+        initializeApp: appMod.initializeApp,
+        getFirestore: fsMod.getFirestore,
+        doc: fsMod.doc,
+        setDoc: fsMod.setDoc,
+        onSnapshot: fsMod.onSnapshot
+      };
+      return fbApi;
+    }
+
+    async function connectFirebase(groupCode, rawConfig) {
       if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
       window._firestoreDocRef = null;
       if (!groupCode || !rawConfig) return;
-
       try {
-        const cfg = JSON.parse(rawConfig);
-        const app = initializeApp(cfg, "contasApp_" + groupCode);
-        const db = getFirestore(app);
-        const docRef = doc(db, "contas_a_pagar_grupos", groupCode);
+        var fb = await loadFirebase();
+        var cfg = JSON.parse(rawConfig);
+        var app = fb.initializeApp(cfg, "contasApp_" + groupCode);
+        var db = fb.getFirestore(app);
+        var docRef = fb.doc(db, "contas_a_pagar_grupos", groupCode);
         window._firestoreDocRef = docRef;
 
-        document.getElementById("syncDot").className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
-        document.getElementById("syncStatusText").textContent = `Sincronizado em tempo real com o grupo "${groupCode}".`;
+        setSyncUI("ok", "Sincronizado em tempo real com o grupo \"" + groupCode + "\".");
 
-        unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
+        unsubscribeSnapshot = fb.onSnapshot(docRef, function (snap) {
           if (snap.exists()) {
-            const remoteData = snap.data();
+            var remoteData = snap.data();
             if (remoteData && Array.isArray(remoteData.months)) {
-              state = remoteData;
+              state = migrateState(remoteData);
               localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              if (!state.months.some(function (m) { return m.id === currentMonthId; })) {
+                currentMonthId = state.months[0].id;
+              }
               renderAll();
               if (state.updatedAt) {
                 document.getElementById("lastSavedText").textContent = "Atualizado: " + new Date(state.updatedAt).toLocaleTimeString("pt-PT");
               }
             }
           } else {
-            setDoc(docRef, state);
+            fb.setDoc(docRef, state);
           }
         });
       } catch (err) {
-        document.getElementById("syncDot").className = "w-2.5 h-2.5 rounded-full bg-rose-500";
-        document.getElementById("syncStatusText").textContent = "Erro na configuração Firebase: " + err.message;
+        setSyncUI("error", "Modo Local (navegador). A sincronização em nuvem não está disponível neste momento.");
+        console.error("Firebase indisponível, a usar o modo local:", err);
       }
     }
 
-    document.getElementById("btnSaveCloud").addEventListener("click", () => {
-      const groupCode = document.getElementById("groupCodeInput").value.trim();
-      const rawConfig = document.getElementById("firebaseConfigInput").value.trim();
-      localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({ groupCode, rawConfig }));
+    document.getElementById("btnSaveCloud").addEventListener("click", function () {
+      var groupCode = document.getElementById("groupCodeInput").value.trim();
+      var rawConfig = document.getElementById("firebaseConfigInput").value.trim();
+      localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({ groupCode: groupCode, rawConfig: rawConfig }));
       connectFirebase(groupCode, rawConfig);
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
+      closeModal("syncModal");
     });
 
-    document.getElementById("btnDisconnectCloud").addEventListener("click", () => {
+    document.getElementById("btnDisconnectCloud").addEventListener("click", function () {
       localStorage.removeItem(SYNC_CFG_KEY);
       if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
       window._firestoreDocRef = null;
-      document.getElementById("syncDot").className = "w-2.5 h-2.5 rounded-full bg-amber-400";
-      document.getElementById("syncStatusText").textContent = "Modo Local (navegador). Sincronização em nuvem desativada.";
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
+      setSyncUI("local", "Modo Local (navegador). Sincronização em nuvem desativada.");
+      closeModal("syncModal");
     });
 
-    const DEFAULT_GROUP_CODE = "contas-a-pagar-familia";
-    const DEFAULT_RAW_CONFIG = "{\n  \"apiKey\": \"AIzaSyAOAyEiUYqFT6QgUgpSsWW1h0FuQcPrH2c\",\n  \"authDomain\": \"contas-a-pagar-familia.firebaseapp.com\",\n  \"projectId\": \"contas-a-pagar-familia\",\n  \"storageBucket\": \"contas-a-pagar-familia.firebasestorage.app\",\n  \"messagingSenderId\": \"487848670716\",\n  \"appId\": \"1:487848670716:web:76bd5ed1c0c49572edae79\",\n  \"measurementId\": \"G-NX73KYN1D8\"\n}";
+    var DEFAULT_GROUP_CODE = "contas-a-pagar-familia";
+    var DEFAULT_RAW_CONFIG = "{\n  \"apiKey\": \"AIzaSyAOAyEiUYqFT6QgUgpSsWW1h0FuQcPrH2c\",\n  \"authDomain\": \"contas-a-pagar-familia.firebaseapp.com\",\n  \"projectId\": \"contas-a-pagar-familia\",\n  \"storageBucket\": \"contas-a-pagar-familia.firebasestorage.app\",\n  \"messagingSenderId\": \"487848670716\",\n  \"appId\": \"1:487848670716:web:76bd5ed1c0c49572edae79\",\n  \"measurementId\": \"G-NX73KYN1D8\"\n}";
 
-    const savedSync = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "{}");
-    const activeGroupCode = savedSync.groupCode || DEFAULT_GROUP_CODE;
-    const activeRawConfig = savedSync.rawConfig || DEFAULT_RAW_CONFIG;
+    var savedSync = {};
+    try { savedSync = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "{}"); } catch (e) { savedSync = {}; }
+    var activeGroupCode = savedSync.groupCode || DEFAULT_GROUP_CODE;
+    var activeRawConfig = savedSync.rawConfig || DEFAULT_RAW_CONFIG;
 
     if (activeGroupCode && activeRawConfig) {
       connectFirebase(activeGroupCode, activeRawConfig);
     }
+
+    // ---- Navegação por separadores (Resumo / Contas / Evolução) ----
+    var activeTab = "resumo";
+    function showTab(name) {
+      activeTab = name;
+      document.querySelectorAll(".tab-panel").forEach(function (p) {
+        p.classList.toggle("active", p.id === "tab-" + name);
+      });
+      document.querySelectorAll(".tab-btn").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-tab") === name);
+      });
+      if (name === "evolucao") {
+        // O canvas estava escondido (largura zero): redesenhar agora que
+        // o separador está visível, e outra vez após o layout assentar.
+        renderChart();
+        if (typeof requestAnimationFrame === "function") requestAnimationFrame(renderChart);
+      }
+    }
+    document.querySelectorAll(".tab-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { showTab(btn.getAttribute("data-tab")); });
+    });
 
     renderAll();
   </script>

@@ -1,0 +1,38 @@
+# Contas a Pagar — Gestão Partilhada
+
+App de rateio mensal das contas da casa entre **Eliel, Gisele, Vitória e
+Ezequiel**: cada conta é dividida entre os quatro, com a parte de cada um, os
+adiantamentos recebidos e o que ainda falta pagar.
+
+Usar no navegador: https://elieldoscorreios-maker.github.io/Contas-a-Pagar-/
+
+## Separadores
+
+- **Resumo** — total do mês, parte de cada pessoa, adiantamentos e o que
+  ainda falta receber.
+- **Contas** — acrescentar ou editar contas e ver o detalhe do mês.
+- **Evolução** — gráfico do total mensal ao longo dos meses.
+
+## Como usar
+
+- **Acrescentar uma conta:** no separador Contas, preencher Descrição, Valor
+  Total (€) e Divisão (igual ÷ 4, Netflix em partes iguais, ou valores
+  manuais) e, se quiser, o dia do Vencimento. Tocar em “Adicionar Conta”.
+- **Editar ou apagar:** cada linha da tabela tem Editar e Remover.
+- **Novo mês:** botão “+ Novo Mês” no cabeçalho (copia as contas do mês
+  atual, por pagar). O mês também pode ser apagado.
+- **Vencimentos:** as contas por pagar com o dia vencido ficam marcadas
+  como em atraso.
+- **Adiantamentos:** no separador Resumo, lançar o valor que cada pessoa
+  adiantou no mês e guardar. O cartão de cada um mostra o que adiantou, o
+  que falta e “Quitado” quando a parte está coberta.
+- **Exportar:** botão “Exportar JSON” no separador Contas (guarda uma cópia
+  de segurança de todos os meses).
+
+## Dados e sincronização
+
+Os dados ficam guardados no dispositivo (`localStorage`) e o app funciona
+offline. Quando há internet, sincroniza em tempo real com o Firebase
+(configurável em “Sincronização (Nuvem)”).
+
+O APK para Android é distribuído à parte (não está neste repositório).
