@@ -292,8 +292,12 @@
     <section class="panel" style="padding:16px 0 0; overflow:hidden;">
       <div class="table-head">
         <h2 style="margin:0;">Detalhe das Contas do Mês</h2>
-        <button id="btnExportJson" class="btn-dark" style="font-size:12px; padding:6px 12px;">Exportar JSON</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btnImportJson" class="btn-dark" style="font-size:12px; padding:6px 12px;">Importar JSON</button>
+          <button id="btnExportJson" class="btn-dark" style="font-size:12px; padding:6px 12px;">Exportar JSON</button>
+        </div>
       </div>
+      <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
       <div class="table-wrap">
         <table>
           <thead>
@@ -965,6 +969,97 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    });
+
+    // ---- Importar JSON ----
+    // Aceita exatamente o formato do Exportar JSON: o estado completo da app
+    // ({ updatedAt, months: [{ id, label, year, month, advances?, items: [...] }] }).
+    var pendingImport = null;
+
+    function isFiniteNumber(v) { return typeof v === "number" && isFinite(v); }
+
+    function validateImportedState(parsed) {
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return "O ficheiro não tem o formato esperado (estado da app).";
+      if (!Array.isArray(parsed.months) || parsed.months.length === 0) return "O ficheiro não contém nenhum mês.";
+      var seen = {};
+      for (var i = 0; i < parsed.months.length; i++) {
+        var m = parsed.months[i];
+        if (!m || typeof m !== "object") return "Um dos meses do ficheiro está inválido.";
+        if (typeof m.id !== "string" || !/^\d{4}-\d{2}$/.test(m.id)) return "Um dos meses não tem um identificador válido (AAAA-MM).";
+        if (seen[m.id]) return "O ficheiro tem o mês " + m.id + " repetido.";
+        seen[m.id] = true;
+        if (typeof m.label !== "string" || m.label === "") return "O mês " + m.id + " não tem nome.";
+        if (!isFiniteNumber(m.year) || !isFiniteNumber(m.month)) return "O mês " + m.id + " não tem ano/mês válidos.";
+        if (!Array.isArray(m.items)) return "O mês " + m.label + " não tem lista de contas.";
+        for (var j = 0; j < m.items.length; j++) {
+          var it = m.items[j];
+          if (!it || typeof it !== "object") return "Uma conta do mês " + m.label + " está inválida.";
+          if (typeof it.desc !== "string" || it.desc === "") return "Uma conta do mês " + m.label + " não tem descrição.";
+          if (!isFiniteNumber(it.valor) || it.valor < 0) return "A conta \"" + it.desc + "\" do mês " + m.label + " não tem um valor válido.";
+          var keys = ["eliel", "gisele", "vitoria", "ezequiel"];
+          for (var k = 0; k < keys.length; k++) {
+            if (!isFiniteNumber(it[keys[k]]) || it[keys[k]] < 0) return "A conta \"" + it.desc + "\" do mês " + m.label + " não tem a divisão completa.";
+          }
+        }
+        if (m.advances !== undefined && m.advances !== null) {
+          var advKeys = ["gisele", "vitoria", "ezequiel"];
+          for (var a = 0; a < advKeys.length; a++) {
+            var av = m.advances[advKeys[a]];
+            if (av !== undefined && (!isFiniteNumber(av) || av < 0)) return "Os adiantamentos do mês " + m.label + " estão inválidos.";
+          }
+        }
+      }
+      return null;
+    }
+
+    document.getElementById("btnImportJson").addEventListener("click", function () {
+      document.getElementById("importFileInput").click();
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      e.target.value = ""; // permite escolher o mesmo ficheiro outra vez
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var parsed = null;
+        try {
+          parsed = JSON.parse(reader.result);
+        } catch (err) {
+          openConfirm({ title: "Ficheiro inválido", body: "Não foi possível ler este ficheiro JSON. Os teus dados atuais não foram alterados.", confirmText: "OK", hideCancel: true });
+          return;
+        }
+        var error = validateImportedState(parsed);
+        if (error) {
+          openConfirm({ title: "Ficheiro inválido", body: error + " Os teus dados atuais não foram alterados.", confirmText: "OK", hideCancel: true });
+          return;
+        }
+        var newest = parsed.months.slice().sort(function (a, b) { return b.id.localeCompare(a.id); })[0];
+        var newestTotal = newest.items.reduce(function (acc, it) { return acc + Number(it.valor || 0); }, 0);
+        pendingImport = parsed;
+        openConfirm({
+          title: "Importar dados?",
+          body: "O ficheiro tem " + parsed.months.length + " meses. Mês mais recente: " + newest.label + " (" + formatEur(newestTotal) + "). Atenção: os dados atuais neste telemóvel serão substituídos pelos dados do ficheiro. Faz primeiro uma exportação se quiseres guardar os dados atuais.",
+          confirmText: "Importar",
+          onConfirm: function () {
+            if (!pendingImport) return;
+            var imported = migrateState(pendingImport);
+            pendingImport = null;
+            state = imported;
+            if (!state.months.some(function (m) { return m.id === currentMonthId; })) {
+              currentMonthId = state.months[0] ? state.months[0].id : currentMonthId;
+            }
+            cancelEdit();
+            renderAll();
+            saveState(true);
+            openConfirm({ title: "Dados importados", body: "Os dados do ficheiro foram importados com sucesso (" + state.months.length + " meses).", confirmText: "OK", hideCancel: true });
+          }
+        });
+      };
+      reader.onerror = function () {
+        openConfirm({ title: "Não foi possível ler o ficheiro", body: "Tenta outra vez. Os teus dados atuais não foram alterados.", confirmText: "OK", hideCancel: true });
+      };
+      reader.readAsText(file);
     });
 
     // ---- Modal genérico de confirmação / informação ----
