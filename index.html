@@ -499,7 +499,18 @@
         m.advances.gisele = Math.max(0, Number(m.advances.gisele || 0));
         m.advances.vitoria = Math.max(0, Number(m.advances.vitoria || 0));
         m.advances.ezequiel = Math.max(0, Number(m.advances.ezequiel || 0));
-        getAdvances(m); // histórico de adiantamentos (migra o total antigo, se houver)
+        // Histórico de adiantamentos: migra o total antigo (um só número
+        // por pessoa) para uma entrada única, só aqui e só uma vez — se a
+        // migração corresse em cada leitura, um adiantamento apagado
+        // voltava a aparecer (histórico vazio + total antigo > 0).
+        if (!m.advanceHistory) m.advanceHistory = { gisele: [], vitoria: [], ezequiel: [] };
+        ["gisele", "vitoria", "ezequiel"].forEach(function (key) {
+          if (!Array.isArray(m.advanceHistory[key])) m.advanceHistory[key] = [];
+          if (m.advanceHistory[key].length === 0 && m.advances[key] > 0) {
+            m.advanceHistory[key].push({ valor: m.advances[key], data: todayISO() });
+          }
+        });
+        getAdvances(m); // sincroniza os totais com o histórico
         m.items.forEach(function (it) {
           if (it.due === undefined) it.due = null;
           if (it.paid === undefined) it.paid = false;
@@ -571,8 +582,10 @@
     }
 
     // Histórico de adiantamentos do mês: uma lista por pessoa, com o valor
-    // e a data de cada adiantamento. Migra o total antigo (um só número por
-    // pessoa) para uma entrada única, para não se perder o valor já registado.
+    // e a data de cada adiantamento. Só normaliza (nunca migra aqui):
+    // a migração do total antigo faz-se uma única vez em migrateState,
+    // ao carregar/importar os dados. Migrar aqui ressuscitaria um
+    // adiantamento acabado de apagar (histórico vazio + total antigo > 0).
     function getAdvanceHistory(month) {
       if (!month.advanceHistory) month.advanceHistory = { gisele: [], vitoria: [], ezequiel: [] };
       var h = month.advanceHistory;
@@ -580,10 +593,6 @@
       for (var k = 0; k < keys.length; k++) {
         var key = keys[k];
         if (!Array.isArray(h[key])) h[key] = [];
-        var oldTotal = month.advances ? Math.max(0, Number(month.advances[key] || 0)) : 0;
-        if (h[key].length === 0 && oldTotal > 0) {
-          h[key].push({ valor: oldTotal, data: todayISO() });
-        }
         h[key] = h[key].filter(function (e) {
           return e && typeof e === "object" && isFiniteNumber(Number(e.valor)) && Number(e.valor) >= 0;
         }).map(function (e) {
