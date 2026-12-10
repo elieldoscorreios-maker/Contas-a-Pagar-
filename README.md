@@ -23,9 +23,10 @@ Usar no navegador: https://elieldoscorreios-maker.github.io/Contas-a-Pagar-/
   atual, por pagar). O mês também pode ser apagado.
 - **Vencimentos:** as contas por pagar com o dia vencido ficam marcadas
   como em atraso.
-- **Adiantamentos:** no separador Resumo, lançar o valor que cada pessoa
-  adiantou no mês e guardar. O cartão de cada um mostra o que adiantou, o
-  que falta e “Quitado” quando a parte está coberta.
+- **Adiantamentos:** no separador Resumo, registar cada adiantamento com
+  pessoa, valor e data. O histórico do mês mostra todos os adiantamentos de
+  cada pessoa (cada um pode ser apagado), e o cartão de cada um mostra o
+  total adiantado, o que falta e “Quitado” quando a parte está coberta.
 - **Exportar:** botão “Exportar JSON” no separador Contas (guarda uma cópia
   de segurança de todos os meses).
 

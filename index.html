@@ -98,6 +98,17 @@
     .link-btn:hover { color: #fca5a5; }
     .link-btn.edit { color: #38bdf8; }
     .link-btn.edit:hover { color: #7dd3fc; }
+    .adv-person { border-top: 1px solid #1e293b; padding-top: 12px; margin-top: 12px; }
+    .adv-person:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+    .adv-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+    .adv-name { font-size: 14px; font-weight: 600; color: #fff; }
+    .adv-totals { font-size: 12px; color: #94a3b8; }
+    .adv-totals .quit { color: #34d399; font-weight: 600; }
+    .adv-history { list-style: none; margin: 8px 0 0; padding: 0; }
+    .adv-history li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid #1e293b; font-size: 14px; }
+    .adv-history .adv-date { color: #94a3b8; font-size: 13px; }
+    .adv-history .adv-value { font-weight: 600; color: #34d399; }
+    .adv-empty { color: #94a3b8; font-size: 13px; margin: 8px 0 0; }
     .chart-box { height: 256px; }
     canvas { width: 100%; height: 100%; display: block; }
     .modal {
@@ -213,23 +224,28 @@
     <!-- Adiantamentos -->
     <section class="panel">
       <h2>Adiantamentos</h2>
-      <p class="muted" style="font-size:13px; margin:0 0 12px;">Valores que a Gisele, a Vitória e o Ezequiel já adiantaram neste mês. Cada adiantamento é descontado da parte dessa pessoa.</p>
-      <div class="form-grid">
+      <p class="muted" style="font-size:13px; margin:0 0 12px;">Valores que a Gisele, a Vitória e o Ezequiel já adiantaram neste mês. Cada adiantamento é descontado da parte dessa pessoa. Podes registar vários adiantamentos por pessoa — ficam todos guardados no histórico do mês.</p>
+      <div id="advHistoryList"></div>
+      <div class="form-grid" style="margin-top:16px;">
         <div class="field span-2">
-          <label for="advGisele">Gisele (€)</label>
-          <input id="advGisele" type="number" step="0.01" min="0" value="0" />
+          <label for="advPerson">Pessoa</label>
+          <select id="advPerson">
+            <option value="gisele">Gisele</option>
+            <option value="vitoria">Vitória</option>
+            <option value="ezequiel">Ezequiel</option>
+          </select>
         </div>
         <div class="field span-2">
-          <label for="advVitoria">Vitória (€)</label>
-          <input id="advVitoria" type="number" step="0.01" min="0" value="0" />
+          <label for="advValor">Valor (€)</label>
+          <input id="advValor" type="number" step="0.01" min="0" placeholder="0,00" />
         </div>
         <div class="field span-2">
-          <label for="advEzequiel">Ezequiel (€)</label>
-          <input id="advEzequiel" type="number" step="0.01" min="0" value="0" />
+          <label for="advData">Data</label>
+          <input id="advData" type="date" />
         </div>
       </div>
       <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px;">
-        <button id="btnSaveAdvances" type="button" class="btn-primary">Guardar Adiantamentos</button>
+        <button id="btnAddAdvance" type="button" class="btn-primary">Registar Adiantamento</button>
         <span id="advancesSummary" class="muted" style="font-size:13px;"></span>
       </div>
     </section>
@@ -434,6 +450,7 @@
           return {
             id: m.id, label: m.label, year: m.year, month: m.month,
             advances: { gisele: 0, vitoria: 0, ezequiel: 0 },
+            advanceHistory: { gisele: [], vitoria: [], ezequiel: [] },
             items: m.items.map(function (it, idx) {
               return { id: m.id + "-" + idx, desc: it.desc, valor: it.valor, eliel: it.eliel, gisele: it.gisele, vitoria: it.vitoria, ezequiel: it.ezequiel, due: (it.due === undefined || it.due === null) ? null : it.due, paid: false };
             })
@@ -467,6 +484,7 @@
       months.push({
         id: id, label: label, year: Number(parts[0]), month: Number(parts[1]),
         advances: { gisele: 0, vitoria: 0, ezequiel: 0 },
+        advanceHistory: { gisele: [], vitoria: [], ezequiel: [] },
         items: cloneItemsUnpaid(src.items, id)
       });
     }
@@ -481,6 +499,7 @@
         m.advances.gisele = Math.max(0, Number(m.advances.gisele || 0));
         m.advances.vitoria = Math.max(0, Number(m.advances.vitoria || 0));
         m.advances.ezequiel = Math.max(0, Number(m.advances.ezequiel || 0));
+        getAdvances(m); // histórico de adiantamentos (migra o total antigo, se houver)
         m.items.forEach(function (it) {
           if (it.due === undefined) it.due = null;
           if (it.paid === undefined) it.paid = false;
@@ -530,15 +549,71 @@
       return state.months[0];
     }
 
+    // Data de hoje no formato AAAA-MM-DD (hora local).
+    function todayISO() {
+      var d = new Date();
+      var m = String(d.getMonth() + 1).padStart(2, "0");
+      var day = String(d.getDate()).padStart(2, "0");
+      return d.getFullYear() + "-" + m + "-" + day;
+    }
+
+    // "2026-12-10" -> "10/12/2026".
+    function formatDateBR(iso) {
+      if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "";
+      var p = iso.split("-");
+      return p[2] + "/" + p[1] + "/" + p[0];
+    }
+
+    function sumHistory(list) {
+      var s = 0;
+      for (var i = 0; i < list.length; i++) s += Number(list[i].valor || 0);
+      return s;
+    }
+
+    // Histórico de adiantamentos do mês: uma lista por pessoa, com o valor
+    // e a data de cada adiantamento. Migra o total antigo (um só número por
+    // pessoa) para uma entrada única, para não se perder o valor já registado.
+    function getAdvanceHistory(month) {
+      if (!month.advanceHistory) month.advanceHistory = { gisele: [], vitoria: [], ezequiel: [] };
+      var h = month.advanceHistory;
+      var keys = ["gisele", "vitoria", "ezequiel"];
+      for (var k = 0; k < keys.length; k++) {
+        var key = keys[k];
+        if (!Array.isArray(h[key])) h[key] = [];
+        var oldTotal = month.advances ? Math.max(0, Number(month.advances[key] || 0)) : 0;
+        if (h[key].length === 0 && oldTotal > 0) {
+          h[key].push({ valor: oldTotal, data: todayISO() });
+        }
+        h[key] = h[key].filter(function (e) {
+          return e && typeof e === "object" && isFiniteNumber(Number(e.valor)) && Number(e.valor) >= 0;
+        }).map(function (e) {
+          return {
+            valor: Number(e.valor),
+            data: (typeof e.data === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.data)) ? e.data : todayISO()
+          };
+        });
+        h[key].sort(function (a, b) { return a.data.localeCompare(b.data); });
+      }
+      return h;
+    }
+
+    // Totais por pessoa, calculados a partir do histórico. Mantém
+    // month.advances sincronizado para compatibilidade (validação, exportar,
+    // sincronização) com dados antigos.
+    function syncAdvancesFromHistory(month) {
+      var h = getAdvanceHistory(month);
+      month.advances = {
+        gisele: sumHistory(h.gisele),
+        vitoria: sumHistory(h.vitoria),
+        ezequiel: sumHistory(h.ezequiel)
+      };
+      return month.advances;
+    }
+
     // Adiantamentos do mês (valores que Gisele, Vitória e Ezequiel já
     // adiantaram ao Eliel). Garante o objeto mesmo em dados antigos.
     function getAdvances(month) {
-      if (!month.advances) month.advances = { gisele: 0, vitoria: 0, ezequiel: 0 };
-      var a = month.advances;
-      a.gisele = Math.max(0, Number(a.gisele || 0));
-      a.vitoria = Math.max(0, Number(a.vitoria || 0));
-      a.ezequiel = Math.max(0, Number(a.ezequiel || 0));
-      return a;
+      return syncAdvancesFromHistory(month);
     }
 
     function renderMonthSelect() {
@@ -697,9 +772,9 @@
       document.getElementById("cardEzequielAdv").textContent = "Adiantado: " + formatEur(adv.ezequiel);
       document.getElementById("cardEzequielDue").textContent = dueText(dueEzequiel, adv.ezequiel);
 
-      document.getElementById("advGisele").value = adv.gisele;
-      document.getElementById("advVitoria").value = adv.vitoria;
-      document.getElementById("advEzequiel").value = adv.ezequiel;
+      renderAdvanceHistory(month, adv, { gisele: dueGisele, vitoria: dueVitoria, ezequiel: dueEzequiel });
+      var advDateInput = document.getElementById("advData");
+      if (advDateInput && !advDateInput.value) advDateInput.value = todayISO();
       var totalAdv = adv.gisele + adv.vitoria + adv.ezequiel;
       var totalDue = dueGisele + dueVitoria + dueEzequiel;
       document.getElementById("advancesSummary").textContent =
@@ -930,18 +1005,112 @@
 
     document.getElementById("btnCancelEdit").addEventListener("click", cancelEdit);
 
-    // ---- Guardar Adiantamentos ----
-    document.getElementById("btnSaveAdvances").addEventListener("click", function () {
+    // ---- Histórico de Adiantamentos ----
+    var ADV_NAMES = { gisele: "Gisele", vitoria: "Vitória", ezequiel: "Ezequiel" };
+
+    function renderAdvanceHistory(month, adv, dues) {
+      var list = document.getElementById("advHistoryList");
+      list.innerHTML = "";
+      var history = getAdvanceHistory(month);
+      ["gisele", "vitoria", "ezequiel"].forEach(function (key) {
+        var block = document.createElement("div");
+        block.className = "adv-person";
+        var head = document.createElement("div");
+        head.className = "adv-head";
+        var name = document.createElement("span");
+        name.className = "adv-name";
+        name.textContent = ADV_NAMES[key];
+        var totals = document.createElement("span");
+        totals.className = "adv-totals";
+        var due = dues[key];
+        if (due <= 0.005 && adv[key] > 0.005) {
+          totals.textContent = "Adiantado: " + formatEur(adv[key]) + " · ";
+          var quit = document.createElement("span");
+          quit.className = "quit";
+          quit.textContent = "Quitado ✓";
+          totals.appendChild(quit);
+        } else {
+          totals.textContent = "Adiantado: " + formatEur(adv[key]) + " · Falta: " + formatEur(due);
+        }
+        head.appendChild(name);
+        head.appendChild(totals);
+        block.appendChild(head);
+        var entries = history[key];
+        if (entries.length === 0) {
+          var empty = document.createElement("p");
+          empty.className = "adv-empty";
+          empty.textContent = "Ainda sem adiantamentos neste mês.";
+          block.appendChild(empty);
+        } else {
+          var ul = document.createElement("ul");
+          ul.className = "adv-history";
+          entries.forEach(function (entry, idx) {
+            var li = document.createElement("li");
+            var dateSpan = document.createElement("span");
+            dateSpan.className = "adv-date";
+            dateSpan.textContent = formatDateBR(entry.data);
+            var valSpan = document.createElement("span");
+            valSpan.className = "adv-value";
+            valSpan.textContent = formatEur(entry.valor);
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "link-btn";
+            delBtn.textContent = "Apagar";
+            delBtn.setAttribute("data-person", key);
+            delBtn.setAttribute("data-index", String(idx));
+            li.appendChild(dateSpan);
+            li.appendChild(valSpan);
+            li.appendChild(delBtn);
+            ul.appendChild(li);
+          });
+          block.appendChild(ul);
+        }
+        list.appendChild(block);
+      });
+    }
+
+    document.getElementById("advHistoryList").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-person]");
+      if (!btn) return;
+      var key = btn.getAttribute("data-person");
+      var idx = parseInt(btn.getAttribute("data-index"), 10);
       var month = getCurrentMonth();
-      var adv = getAdvances(month);
-      function readAdv(id) {
-        var v = parseFloat(document.getElementById(id).value || "0");
-        return (isNaN(v) || v < 0) ? 0 : v;
+      var history = getAdvanceHistory(month);
+      var entry = history[key][idx];
+      if (!entry) return;
+      openConfirm({
+        title: "Apagar adiantamento?",
+        body: "Apagar o adiantamento de " + formatEur(entry.valor) + " da " + ADV_NAMES[key] + " (" + formatDateBR(entry.data) + ")? O total adiantado dessa pessoa diminui esse valor.",
+        confirmText: "Apagar",
+        onConfirm: function () {
+          var m = getCurrentMonth();
+          var h = getAdvanceHistory(m);
+          h[key].splice(idx, 1);
+          syncAdvancesFromHistory(m);
+          renderAll();
+          saveState(true);
+        }
+      });
+    });
+
+    document.getElementById("btnAddAdvance").addEventListener("click", function () {
+      var month = getCurrentMonth();
+      var key = document.getElementById("advPerson").value;
+      var valor = parseFloat(document.getElementById("advValor").value || "0");
+      var data = document.getElementById("advData").value || todayISO();
+      if (isNaN(valor) || valor <= 0) {
+        openConfirm({ title: "Valor inválido", body: "Escreve um valor maior do que zero para registar o adiantamento.", confirmText: "OK", hideCancel: true });
+        return;
       }
-      adv.gisele = readAdv("advGisele");
-      adv.vitoria = readAdv("advVitoria");
-      adv.ezequiel = readAdv("advEzequiel");
-      month.advances = adv;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+        openConfirm({ title: "Data inválida", body: "Escolhe uma data válida para o adiantamento.", confirmText: "OK", hideCancel: true });
+        return;
+      }
+      var history = getAdvanceHistory(month);
+      history[key].push({ valor: valor, data: data });
+      history[key].sort(function (a, b) { return a.data.localeCompare(b.data); });
+      syncAdvancesFromHistory(month);
+      document.getElementById("advValor").value = "";
       renderAll();
       saveState(true);
     });
@@ -1006,6 +1175,18 @@
           for (var a = 0; a < advKeys.length; a++) {
             var av = m.advances[advKeys[a]];
             if (av !== undefined && (!isFiniteNumber(av) || av < 0)) return "Os adiantamentos do mês " + m.label + " estão inválidos.";
+          }
+        }
+        if (m.advanceHistory !== undefined && m.advanceHistory !== null) {
+          var histKeys = ["gisele", "vitoria", "ezequiel"];
+          for (var h = 0; h < histKeys.length; h++) {
+            var list = m.advanceHistory[histKeys[h]];
+            if (list === undefined) continue;
+            if (!Array.isArray(list)) return "O histórico de adiantamentos do mês " + m.label + " está inválido.";
+            for (var n = 0; n < list.length; n++) {
+              var en = list[n];
+              if (!en || typeof en !== "object" || !isFiniteNumber(en.valor) || en.valor < 0 || typeof en.data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(en.data)) return "O histórico de adiantamentos do mês " + m.label + " tem uma entrada inválida.";
+            }
           }
         }
       }
@@ -1143,6 +1324,7 @@
         year: yearNum,
         month: monthNum,
         advances: { gisele: 0, vitoria: 0, ezequiel: 0 },
+        advanceHistory: { gisele: [], vitoria: [], ezequiel: [] },
         items: cloneItemsUnpaid(base.items, newId)
       });
       state.months.sort(function (a, b) { return b.id.localeCompare(a.id); });
