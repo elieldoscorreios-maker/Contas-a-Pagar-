@@ -143,6 +143,17 @@
     .tab-btn.active { background: #059669; border-color: #059669; color: #fff; }
     .tab-panel { display: none; }
     .tab-panel.active { display: flex; flex-direction: column; gap: 24px; }
+
+    .report-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .report-actions button { flex: 1 1 140px; }
+    .report-preview { margin-top: 12px; }
+    .report-preview summary { cursor: pointer; color: #94a3b8; font-size: 13px; }
+    .report-preview pre {
+      white-space: pre-wrap; word-break: break-word; background: #020617;
+      border: 1px solid #1e293b; border-radius: 8px; padding: 12px;
+      font-size: 13px; line-height: 1.55; color: #e2e8f0; max-height: 420px; overflow: auto;
+    }
+    .report-status { font-size: 13px; color: #94a3b8; margin-top: 8px; min-height: 18px; }
     .bottom-nav {
       display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       background: #0f172a; border-top: 1px solid #1e293b;
@@ -219,6 +230,24 @@
         <div id="cardEzequielAdv" class="card-sub"></div>
         <div id="cardEzequielDue" class="card-sub"></div>
       </div>
+    </section>
+
+
+    <!-- Relatório compartilhável do mês selecionado -->
+    <section class="panel">
+      <h2>Relatório do Mês</h2>
+      <p class="muted" style="font-size:13px; margin:0;">Relatório do mês selecionado, com as contas, o rateio por pessoa, os adiantamentos e o saldo de cada um. Partilha por WhatsApp ou outra app, em texto, PDF ou imagem.</p>
+      <div class="report-actions">
+        <button id="btnShareReportText" type="button" class="btn-primary">Partilhar texto</button>
+        <button id="btnShareReportPdf" type="button" class="btn-dark">Partilhar PDF</button>
+        <button id="btnShareReportImage" type="button" class="btn-dark">Partilhar imagem</button>
+        <button id="btnCopyReport" type="button" class="btn-dark">Copiar texto</button>
+      </div>
+      <div id="reportStatus" class="report-status" aria-live="polite"></div>
+      <details class="report-preview">
+        <summary>Pré-visualizar o relatório</summary>
+        <pre id="reportPreview"></pre>
+      </details>
     </section>
 
     <!-- Adiantamentos -->
@@ -829,6 +858,9 @@
       document.getElementById("advancesSummary").textContent =
         "Adiantado neste mês: " + formatEur(totalAdv) + " · Ainda falta receber: " + formatEur(totalDue);
 
+      var reportPreview = document.getElementById("reportPreview");
+      if (reportPreview) reportPreview.textContent = buildReportText(month);
+
       renderChart();
     }
 
@@ -1187,6 +1219,350 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    });
+
+
+    // ---- Relatório compartilhável do mês selecionado ----
+    // Só leitura: nunca altera estado, localStorage nem Firebase.
+    var REPORT_PEOPLE = [
+      { key: "eliel", name: "Eliel" },
+      { key: "gisele", name: "Gisele" },
+      { key: "vitoria", name: "Vitória" },
+      { key: "ezequiel", name: "Ezequiel" }
+    ];
+
+    function buildReportData(month) {
+      var adv = getAdvances(month);
+      var history = getAdvanceHistory(month);
+      var totals = { eliel: 0, gisele: 0, vitoria: 0, ezequiel: 0 };
+      var total = 0, paidCount = 0;
+      month.items.forEach(function (item) {
+        total += Number(item.valor || 0);
+        REPORT_PEOPLE.forEach(function (person) {
+          totals[person.key] += Number(item[person.key] || 0);
+        });
+        if (item.paid) paidCount++;
+      });
+      var people = REPORT_PEOPLE.map(function (person) {
+        var advanced = person.key === "eliel" ? 0 : Number(adv[person.key] || 0);
+        return {
+          key: person.key, name: person.name, share: totals[person.key],
+          advanced: advanced, balance: totals[person.key] - advanced,
+          history: person.key === "eliel" ? [] : (history[person.key] || [])
+        };
+      });
+      return { month: month, total: total, paidCount: paidCount, people: people };
+    }
+
+    function reportBalanceText(person) {
+      if (person.key === "eliel") return "parte de " + formatEur(person.share);
+      if (person.balance > 0.005) return "falta " + formatEur(person.balance);
+      if (person.balance < -0.005) return "crédito de " + formatEur(-person.balance);
+      return "quitado ✓";
+    }
+
+    function buildReportText(month) {
+      var data = buildReportData(month || getCurrentMonth());
+      var lines = [];
+      lines.push("🧾 *Contas a Pagar — " + data.month.label + "*");
+      lines.push("Total do mês: " + formatEur(data.total) +
+        " (" + data.paidCount + " de " + data.month.items.length + " contas pagas)");
+      lines.push("");
+      lines.push("*Contas*");
+      if (data.month.items.length === 0) lines.push("Sem contas neste mês.");
+      data.month.items.forEach(function (item) {
+        var status = item.paid ? "paga ✓" : "por pagar";
+        var due = (item.due === null || item.due === undefined || item.due === "")
+          ? "" : ", venc. dia " + item.due;
+        lines.push("• " + item.desc + " — " + formatEur(item.valor) + " (" + status + due + ")");
+        lines.push("   " + REPORT_PEOPLE.map(function (person) {
+          return person.name + " " + formatSplit(item[person.key]);
+        }).join(" · "));
+      });
+      lines.push("");
+      lines.push("*Resumo por pessoa*");
+      data.people.forEach(function (person) {
+        if (person.key === "eliel") {
+          lines.push("• Eliel: parte " + formatEur(person.share));
+        } else {
+          lines.push("• " + person.name + ": parte " + formatEur(person.share) +
+            " · adiantado " + formatEur(person.advanced) +
+            " · saldo: " + reportBalanceText(person));
+        }
+      });
+      lines.push("");
+      lines.push("*Adiantamentos*");
+      var anyAdvance = false;
+      data.people.forEach(function (person) {
+        person.history.forEach(function (entry) {
+          anyAdvance = true;
+          lines.push("• " + person.name + ": " + formatEur(entry.valor) +
+            " em " + formatDateBR(entry.data));
+        });
+      });
+      if (!anyAdvance) lines.push("Sem adiantamentos registados neste mês.");
+      lines.push("");
+      lines.push("Gerado em " + formatDateBR(todayISO()) + " · Contas a Pagar");
+      return lines.join("\n");
+    }
+
+    function reportFileBase(month) {
+      return "relatorio-contas-" + String(month.id || "mes").replace(/[^0-9A-Za-z-]/g, "-");
+    }
+
+    function setReportStatus(text) {
+      var el = document.getElementById("reportStatus");
+      if (el) el.textContent = text || "";
+    }
+
+    function bytesToBase64(bytes) {
+      var binary = "", chunk = 0x8000;
+      for (var i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function downloadBytes(filename, bytes, mimeType) {
+      var blob = new Blob([bytes], { type: mimeType });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    // Partilha nativa Android (menu com WhatsApp etc.) ou Web Share;
+    // sem isso, guarda o ficheiro / copia o texto.
+    function shareReportText() {
+      var month = getCurrentMonth();
+      var title = "Contas a Pagar — " + month.label;
+      var text = buildReportText(month);
+      if (window.AndroidShare && window.AndroidShare.shareText) {
+        window.AndroidShare.shareText(title, text);
+        setReportStatus("A abrir o menu de partilha…");
+        return;
+      }
+      if (navigator.share) {
+        navigator.share({ title: title, text: text }).catch(function () {});
+        return;
+      }
+      copyReportText();
+    }
+
+    function copyReportText() {
+      var text = buildReportText(getCurrentMonth());
+      function done() { setReportStatus("Relatório copiado. Cola no WhatsApp ou onde quiseres."); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(); });
+      } else fallbackCopy();
+      function fallbackCopy() {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); }
+        catch (e) { setReportStatus("Não foi possível copiar automaticamente."); }
+        document.body.removeChild(ta);
+      }
+    }
+
+    function shareReportFile(filename, bytes, mimeType, title) {
+      if (window.AndroidShare && window.AndroidShare.shareFile) {
+        window.AndroidShare.shareFile(filename, bytesToBase64(bytes), mimeType, title);
+        setReportStatus("A abrir o menu de partilha…");
+        return;
+      }
+      var file = null;
+      try { file = new File([bytes], filename, { type: mimeType }); } catch (e) { file = null; }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        navigator.share({ title: title, files: [file] }).catch(function () {});
+        return;
+      }
+      downloadBytes(filename, bytes, mimeType);
+      setReportStatus("Ficheiro guardado: " + filename);
+    }
+
+    // Desenha o relatório numa imagem (1080px de largura, altura variável).
+    function renderReportCanvas(month) {
+      var data = buildReportData(month);
+      var W = 1080, pad = 56, inner = W - pad * 2;
+      var itemH = 80, headH = 196;
+      var summaryH = 70 + data.people.length * 52;
+      var advCount = 0;
+      data.people.forEach(function (p) { advCount += p.history.length; });
+      var advH = 70 + Math.max(1, advCount) * 46;
+      var H = headH + 64 + Math.max(1, data.month.items.length) * itemH + summaryH + advH + 90;
+      var canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#059669"; ctx.fillRect(0, 0, W, 150);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 46px system-ui, sans-serif";
+      ctx.fillText("Contas a Pagar", pad, 68);
+      ctx.font = "400 34px system-ui, sans-serif";
+      ctx.fillText(data.month.label, pad, 118);
+      var y = 205;
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 38px system-ui, sans-serif";
+      ctx.fillText("Total do mês: " + formatEur(data.total), pad, y);
+      ctx.font = "400 28px system-ui, sans-serif";
+      ctx.fillStyle = "#475569";
+      ctx.fillText(data.paidCount + " de " + data.month.items.length + " contas pagas", pad, y + 42);
+      y += 64;
+      function section(title) {
+        y += 18;
+        ctx.fillStyle = "#059669"; ctx.font = "700 32px system-ui, sans-serif";
+        ctx.fillText(title, pad, y + 32);
+        y += 56;
+        ctx.strokeStyle = "#e2e8f0"; ctx.beginPath();
+        ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+        y += 14;
+      }
+      function rightText(text, yy) {
+        ctx.fillText(text, W - pad - ctx.measureText(text).width, yy);
+      }
+      section("Contas");
+      if (data.month.items.length === 0) {
+        ctx.fillStyle = "#475569"; ctx.font = "400 30px system-ui, sans-serif";
+        ctx.fillText("Sem contas neste mês.", pad, y + 40); y += itemH;
+      }
+      data.month.items.forEach(function (item) {
+        ctx.fillStyle = "#0f172a"; ctx.font = "600 32px system-ui, sans-serif";
+        var desc = String(item.desc || "");
+        while (desc.length > 4 && ctx.measureText(desc).width > inner - 300) desc = desc.slice(0, -2);
+        if (desc !== String(item.desc || "")) desc += "…";
+        ctx.fillText(desc, pad, y + 34);
+        rightText(formatEur(item.valor), y + 34);
+        ctx.fillStyle = "#475569"; ctx.font = "400 26px system-ui, sans-serif";
+        var status = item.paid ? "paga ✓" : "por pagar";
+        if (!(item.due === null || item.due === undefined || item.due === "")) status += " · venc. dia " + item.due;
+        ctx.fillText(status, pad, y + 68);
+        var splits = REPORT_PEOPLE.map(function (person) {
+          return person.name + " " + formatSplit(item[person.key]);
+        }).join("  ·  ");
+        ctx.font = "400 24px system-ui, sans-serif";
+        while (splits.length > 4 && ctx.measureText(splits).width > inner - 190) splits = splits.slice(0, -2);
+        rightText(splits, y + 68);
+        y += itemH;
+      });
+      section("Resumo por pessoa");
+      data.people.forEach(function (person) {
+        ctx.fillStyle = "#0f172a"; ctx.font = "600 32px system-ui, sans-serif";
+        ctx.fillText(person.name, pad, y + 34);
+        ctx.font = "400 27px system-ui, sans-serif";
+        var detail = person.key === "eliel"
+          ? "parte " + formatEur(person.share)
+          : "parte " + formatEur(person.share) + " · adiant. " + formatEur(person.advanced) +
+            " · " + reportBalanceText(person);
+        rightText(detail, y + 34);
+        y += 52;
+      });
+      section("Adiantamentos");
+      var anyAdvance = false;
+      data.people.forEach(function (person) {
+        person.history.forEach(function (entry) {
+          anyAdvance = true;
+          ctx.fillStyle = "#0f172a"; ctx.font = "400 30px system-ui, sans-serif";
+          ctx.fillText(person.name + " · " + formatDateBR(entry.data), pad, y + 34);
+          rightText(formatEur(entry.valor), y + 32);
+          y += 46;
+        });
+      });
+      if (!anyAdvance) {
+        ctx.fillStyle = "#475569"; ctx.font = "400 30px system-ui, sans-serif";
+        ctx.fillText("Sem adiantamentos registados neste mês.", pad, y + 32);
+        y += 46;
+      }
+      ctx.fillStyle = "#94a3b8"; ctx.font = "400 24px system-ui, sans-serif";
+      ctx.fillText("Gerado em " + formatDateBR(todayISO()) + " · Contas a Pagar", pad, H - 36);
+      return canvas;
+    }
+
+    function canvasToBytes(canvas, mimeType, quality) {
+      var dataUrl = canvas.toDataURL(mimeType, quality);
+      var binary = atob(dataUrl.split(",")[1]);
+      var bytes = new Uint8Array(binary.length);
+      for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    // PDF A4 com a imagem do relatório (várias páginas se for comprido).
+    function buildReportPdfBytes(month) {
+      var canvas = renderReportCanvas(month);
+      var pageW = 595, pageH = 842, sliceH = Math.floor(canvas.width * pageH / pageW);
+      var pages = [];
+      for (var top = 0; top < canvas.height; top += sliceH) {
+        var h = Math.min(sliceH, canvas.height - top);
+        var slice = document.createElement("canvas");
+        slice.width = canvas.width; slice.height = h;
+        var sctx = slice.getContext("2d");
+        sctx.fillStyle = "#ffffff"; sctx.fillRect(0, 0, slice.width, h);
+        sctx.drawImage(canvas, 0, top, canvas.width, h, 0, 0, canvas.width, h);
+        pages.push({ jpeg: canvasToBytes(slice, "image/jpeg", 0.9), w: slice.width, h: h });
+      }
+      var objects = [];
+      function addObject(body) { objects.push(body); return objects.length; }
+      var catalogId = addObject(null), pagesId = addObject(null);
+      var pageIds = [];
+      pages.forEach(function (page) {
+        var imgH = pageH * page.h / sliceH;
+        var content = "q " + pageW + " 0 0 " + imgH.toFixed(2) + " 0 " +
+          (pageH - imgH).toFixed(2) + " cm /Im0 Do Q";
+        var contentId = addObject({ dict: "<< /Length " + content.length + " >>", stream: content });
+        var imageId = addObject({
+          dict: "<< /Type /XObject /Subtype /Image /Width " + page.w + " /Height " + page.h +
+            " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " +
+            page.jpeg.length + " >>",
+          streamBytes: page.jpeg
+        });
+        var pageId = addObject({ dict: "<< /Type /Page /Parent " + pagesId +
+          " 0 R /MediaBox [0 0 " + pageW + " " + pageH + "] /Resources << /XObject << /Im0 " +
+          imageId + " 0 R >> >> /Contents " + contentId + " 0 R >>" });
+        pageIds.push(pageId);
+      });
+      objects[catalogId - 1] = { dict: "<< /Type /Catalog /Pages " + pagesId + " 0 R >>" };
+      objects[pagesId - 1] = { dict: "<< /Type /Pages /Kids [" +
+        pageIds.map(function (id) { return id + " 0 R"; }).join(" ") +
+        "] /Count " + pageIds.length + " >>" };
+      var chunks = [], offsets = [], length = 0;
+      function push(data) {
+        var bytes = typeof data === "string"
+          ? new TextEncoder().encode(data) : data;
+        chunks.push(bytes); length += bytes.length;
+      }
+      push("%PDF-1.4\n");
+      objects.forEach(function (obj, idx) {
+        offsets[idx] = length;
+        push((idx + 1) + " 0 obj\n" + obj.dict + "\n");
+        if (obj.stream !== undefined) { push("stream\n" + obj.stream + "\nendstream\n"); }
+        if (obj.streamBytes) { push("stream\n"); push(obj.streamBytes); push("\nendstream\n"); }
+        push("endobj\n");
+      });
+      var xrefPos = length;
+      push("xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n");
+      offsets.forEach(function (off) {
+        push(String(off).padStart(10, "0") + " 00000 n \n");
+      });
+      push("trailer\n<< /Size " + (objects.length + 1) + " /Root " + catalogId +
+        " 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF\n");
+      var out = new Uint8Array(length), pos = 0;
+      chunks.forEach(function (chunk) { out.set(chunk, pos); pos += chunk.length; });
+      return out;
+    }
+
+    document.getElementById("btnShareReportText").addEventListener("click", shareReportText);
+    document.getElementById("btnCopyReport").addEventListener("click", copyReportText);
+    document.getElementById("btnShareReportImage").addEventListener("click", function () {
+      var month = getCurrentMonth();
+      var bytes = canvasToBytes(renderReportCanvas(month), "image/png");
+      shareReportFile(reportFileBase(month) + ".png", bytes, "image/png",
+        "Contas a Pagar — " + month.label);
+    });
+    document.getElementById("btnShareReportPdf").addEventListener("click", function () {
+      var month = getCurrentMonth();
+      shareReportFile(reportFileBase(month) + ".pdf", buildReportPdfBytes(month),
+        "application/pdf", "Contas a Pagar — " + month.label);
     });
 
     // ---- Importar JSON ----
