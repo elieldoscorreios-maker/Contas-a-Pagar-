@@ -28,9 +28,10 @@ Usar no navegador: https://elieldoscorreios-maker.github.io/Contas-a-Pagar-/
   cada pessoa (cada um pode ser apagado), e o cartão de cada um mostra o
   total adiantado, o que falta e “Quitado” quando a parte está coberta.
 - **Relatório do mês:** no separador Resumo, partilhar o relatório do mês
-  selecionado (contas, rateio por pessoa, adiantamentos e saldo) em texto,
-  PDF ou imagem pelo menu de partilha do telemóvel (WhatsApp, etc.), ou
-  copiar o texto.
+  selecionado pelo menu de partilha do telemóvel (WhatsApp, etc.), ou copiar
+  o texto. Em PDF ou imagem sai em formato de planilha — colunas Descrição,
+  Valor, Eliel, Gisele, Vitória e Ezequiel, uma linha por conta e Total no
+  fim; o texto traz também adiantamentos e saldo.
 - **Exportar:** botão “Exportar JSON” no separador Contas (guarda uma cópia
   de segurança de todos os meses).
 

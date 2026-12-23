@@ -236,7 +236,7 @@
     <!-- Relatório compartilhável do mês selecionado -->
     <section class="panel">
       <h2>Relatório do Mês</h2>
-      <p class="muted" style="font-size:13px; margin:0;">Relatório do mês selecionado, com as contas, o rateio por pessoa, os adiantamentos e o saldo de cada um. Partilha por WhatsApp ou outra app, em texto, PDF ou imagem.</p>
+      <p class="muted" style="font-size:13px; margin:0;">Relatório do mês selecionado. Em PDF ou imagem sai em formato de planilha (Descrição, Valor, Eliel, Gisele, Vitória e Ezequiel, com Total no fim); o texto traz também adiantamentos e saldo. Partilha por WhatsApp ou outra app.</p>
       <div class="report-actions">
         <button id="btnShareReportText" type="button" class="btn-primary">Partilhar texto</button>
         <button id="btnShareReportPdf" type="button" class="btn-dark">Partilhar PDF</button>
@@ -1382,100 +1382,98 @@
       setReportStatus("Ficheiro guardado: " + filename);
     }
 
-    // Desenha o relatório numa imagem (1080px de largura, altura variável).
+    // Desenha o relatório em imagem/PDF exatamente como a planilha:
+    // título do mês, colunas Descrição | Valor | Eliel | Gisele | Vitória |
+    // Ezequiel, uma linha por conta e Total no rodapé. Sem secções extra.
     function renderReportCanvas(month) {
       var data = buildReportData(month);
-      var W = 1080, pad = 56, inner = W - pad * 2;
-      var itemH = 80, headH = 196;
-      var summaryH = 70 + data.people.length * 52;
-      var advCount = 0;
-      data.people.forEach(function (p) { advCount += p.history.length; });
-      var advH = 70 + Math.max(1, advCount) * 46;
-      var H = headH + 64 + Math.max(1, data.month.items.length) * itemH + summaryH + advH + 90;
+      var W = 1600;
+      var titleH = 76, headerH = 68, rowH = 68;
+      var rows = Math.max(1, data.month.items.length);
+      var H = titleH + headerH + rows * rowH + rowH;
+      // Larguras proporcionais às da planilha da foto.
+      var colW = [430, 270, 225, 225, 225, 225];
+      var colX = [0];
+      for (var i = 0; i < colW.length; i++) colX.push(colX[i] + colW[i]);
       var canvas = document.createElement("canvas");
       canvas.width = W; canvas.height = H;
+      canvas.reportLayout = { headerH: titleH + headerH, rowH: rowH };
       var ctx = canvas.getContext("2d");
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#059669"; ctx.fillRect(0, 0, W, 150);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 46px system-ui, sans-serif";
-      ctx.fillText("Contas a Pagar", pad, 68);
-      ctx.font = "400 34px system-ui, sans-serif";
-      ctx.fillText(data.month.label, pad, 118);
-      var y = 205;
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "700 38px system-ui, sans-serif";
-      ctx.fillText("Total do mês: " + formatEur(data.total), pad, y);
-      ctx.font = "400 28px system-ui, sans-serif";
-      ctx.fillStyle = "#475569";
-      ctx.fillText(data.paidCount + " de " + data.month.items.length + " contas pagas", pad, y + 42);
-      y += 64;
-      function section(title) {
-        y += 18;
-        ctx.fillStyle = "#059669"; ctx.font = "700 32px system-ui, sans-serif";
-        ctx.fillText(title, pad, y + 32);
-        y += 56;
-        ctx.strokeStyle = "#e2e8f0"; ctx.beginPath();
-        ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
-        y += 14;
+      ctx.strokeStyle = "#a6a6a6"; ctx.lineWidth = 2;
+      ctx.textBaseline = "middle";
+
+      function cellText(text, col, y, align, bold) {
+        ctx.fillStyle = "#000000";
+        ctx.font = (bold ? "700 " : "400 ") + "36px Arial, sans-serif";
+        var maxW = colW[col] - 28;
+        var t = String(text || "");
+        while (t.length > 4 && ctx.measureText(t).width > maxW) t = t.slice(0, -2);
+        if (t !== String(text || "")) t += "…";
+        var x = align === "right" ? colX[col + 1] - 16
+          : align === "center" ? colX[col] + colW[col] / 2
+          : colX[col] + 16;
+        ctx.textAlign = align;
+        ctx.fillText(t, x, y);
+        ctx.textAlign = "left";
       }
-      function rightText(text, yy) {
-        ctx.fillText(text, W - pad - ctx.measureText(text).width, yy);
+      function gridRow(y, h) {
+        ctx.strokeRect(1, y, W - 2, h);
+        for (var c = 1; c < colW.length; c++) {
+          ctx.beginPath(); ctx.moveTo(colX[c], y); ctx.lineTo(colX[c], y + h); ctx.stroke();
+        }
       }
-      section("Contas");
+      function sheetNumber(val) {
+        var parts = Math.abs(Number(val || 0)).toFixed(2).split(".");
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return (Number(val || 0) < 0 ? "-" : "") + parts.join(",");
+      }
+      function money(val) {
+        return Math.abs(Number(val || 0)) < 0.005 ? "" : sheetNumber(val) + " €";
+      }
+
+      // Título do mês centrado sobre toda a tabela (ex.: "Outubro").
+      var monthName = String(data.month.label || "").replace(/\s+\d{4}$/, "");
+      ctx.strokeRect(1, 1, W - 2, titleH);
+      ctx.font = "400 38px Arial, sans-serif"; ctx.fillStyle = "#000000";
+      ctx.textAlign = "center";
+      ctx.fillText(monthName, W / 2, titleH / 2 + 2);
+      ctx.textAlign = "left";
+
+      // Cabeçalho
+      var y = titleH;
+      gridRow(y, headerH);
+      var headers = ["Descrição", "Valor", "Eliel", "Gisele", "Vitória", "Ezequiel"];
+      headers.forEach(function (h, c) {
+        cellText(h, c, y + headerH / 2 + 2, c === 0 ? "center" : "center", false);
+      });
+      y += headerH;
+
+      // Contas (célula vazia quando a pessoa não participa, como na planilha)
       if (data.month.items.length === 0) {
-        ctx.fillStyle = "#475569"; ctx.font = "400 30px system-ui, sans-serif";
-        ctx.fillText("Sem contas neste mês.", pad, y + 40); y += itemH;
+        gridRow(y, rowH);
+        cellText("Sem contas neste mês.", 0, y + rowH / 2 + 2, "left", false);
+        y += rowH;
       }
       data.month.items.forEach(function (item) {
-        ctx.fillStyle = "#0f172a"; ctx.font = "600 32px system-ui, sans-serif";
-        var desc = String(item.desc || "");
-        while (desc.length > 4 && ctx.measureText(desc).width > inner - 300) desc = desc.slice(0, -2);
-        if (desc !== String(item.desc || "")) desc += "…";
-        ctx.fillText(desc, pad, y + 34);
-        rightText(formatEur(item.valor), y + 34);
-        ctx.fillStyle = "#475569"; ctx.font = "400 26px system-ui, sans-serif";
-        var status = item.paid ? "paga ✓" : "por pagar";
-        if (!(item.due === null || item.due === undefined || item.due === "")) status += " · venc. dia " + item.due;
-        ctx.fillText(status, pad, y + 68);
-        var splits = REPORT_PEOPLE.map(function (person) {
-          return person.name + " " + formatSplit(item[person.key]);
-        }).join("  ·  ");
-        ctx.font = "400 24px system-ui, sans-serif";
-        while (splits.length > 4 && ctx.measureText(splits).width > inner - 190) splits = splits.slice(0, -2);
-        rightText(splits, y + 68);
-        y += itemH;
-      });
-      section("Resumo por pessoa");
-      data.people.forEach(function (person) {
-        ctx.fillStyle = "#0f172a"; ctx.font = "600 32px system-ui, sans-serif";
-        ctx.fillText(person.name, pad, y + 34);
-        ctx.font = "400 27px system-ui, sans-serif";
-        var detail = person.key === "eliel"
-          ? "parte " + formatEur(person.share)
-          : "parte " + formatEur(person.share) + " · adiant. " + formatEur(person.advanced) +
-            " · " + reportBalanceText(person);
-        rightText(detail, y + 34);
-        y += 52;
-      });
-      section("Adiantamentos");
-      var anyAdvance = false;
-      data.people.forEach(function (person) {
-        person.history.forEach(function (entry) {
-          anyAdvance = true;
-          ctx.fillStyle = "#0f172a"; ctx.font = "400 30px system-ui, sans-serif";
-          ctx.fillText(person.name + " · " + formatDateBR(entry.data), pad, y + 34);
-          rightText(formatEur(entry.valor), y + 32);
-          y += 46;
+        gridRow(y, rowH);
+        cellText(item.desc, 0, y + rowH / 2 + 2, "left", false);
+        cellText(money(item.valor), 1, y + rowH / 2 + 2, "right", false);
+        REPORT_PEOPLE.forEach(function (person, idx) {
+          cellText(money(item[person.key]), idx + 2, y + rowH / 2 + 2, "right", false);
         });
+        y += rowH;
       });
-      if (!anyAdvance) {
-        ctx.fillStyle = "#475569"; ctx.font = "400 30px system-ui, sans-serif";
-        ctx.fillText("Sem adiantamentos registados neste mês.", pad, y + 32);
-        y += 46;
-      }
-      ctx.fillStyle = "#94a3b8"; ctx.font = "400 24px system-ui, sans-serif";
-      ctx.fillText("Gerado em " + formatDateBR(todayISO()) + " · Contas a Pagar", pad, H - 36);
+
+      // Total no rodapé, no formato da planilha (€ antes do valor total).
+      gridRow(y, rowH);
+      cellText("Total", 0, y + rowH / 2 + 2, "left", false);
+      cellText("€ " + sheetNumber(data.total),
+        1, y + rowH / 2 + 2, "right", false);
+      data.people.forEach(function (person, idx) {
+        cellText("€ " + sheetNumber(person.share),
+          idx + 2, y + rowH / 2 + 2, "right", false);
+      });
       return canvas;
     }
 
@@ -1487,19 +1485,31 @@
       return bytes;
     }
 
-    // PDF A4 com a imagem do relatório (várias páginas se for comprido).
+    // PDF A4 horizontal com a tabela (várias páginas se for comprida,
+    // cortando sempre entre linhas da planilha).
     function buildReportPdfBytes(month) {
       var canvas = renderReportCanvas(month);
-      var pageW = 595, pageH = 842, sliceH = Math.floor(canvas.width * pageH / pageW);
+      var pageW = 842, pageH = 595;
+      var maxSliceH = Math.floor(canvas.width * pageH / pageW);
+      var layout = canvas.reportLayout || { headerH: 0, rowH: maxSliceH };
       var pages = [];
-      for (var top = 0; top < canvas.height; top += sliceH) {
-        var h = Math.min(sliceH, canvas.height - top);
+      var sliceH = maxSliceH;
+      for (var top = 0; top < canvas.height;) {
+        var remaining = canvas.height - top;
+        var h;
+        if (remaining <= maxSliceH) h = remaining;
+        else {
+          var firstRowsH = top === 0 ? layout.headerH : 0;
+          var fitRows = Math.max(1, Math.floor((maxSliceH - firstRowsH) / layout.rowH));
+          h = firstRowsH + fitRows * layout.rowH;
+        }
         var slice = document.createElement("canvas");
         slice.width = canvas.width; slice.height = h;
         var sctx = slice.getContext("2d");
         sctx.fillStyle = "#ffffff"; sctx.fillRect(0, 0, slice.width, h);
         sctx.drawImage(canvas, 0, top, canvas.width, h, 0, 0, canvas.width, h);
-        pages.push({ jpeg: canvasToBytes(slice, "image/jpeg", 0.9), w: slice.width, h: h });
+        pages.push({ jpeg: canvasToBytes(slice, "image/jpeg", 0.95), w: slice.width, h: h });
+        top += h;
       }
       var objects = [];
       function addObject(body) { objects.push(body); return objects.length; }
